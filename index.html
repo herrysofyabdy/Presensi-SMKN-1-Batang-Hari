@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>Absensi Sidik Jari</title>
+<style>
+:root{--bg:#f2f5f4;--card:#fff;--ink:#14201e;--muted:#5a6a66;--line:#dde5e2;--pri:#0f766e;--pri2:#0b5c55;--soft:#e2f2ef;--ok:#167a3a;--okbg:#e5f5ea;--warn:#9a5b06;--warnbg:#fdf2da;--bad:#b42318;--badbg:#fde7e4;--info:#1d4ed8;--infobg:#e6edfd;--vio:#6b2bd1;--viobg:#efe8fd;--r:14px}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;-webkit-text-size-adjust:100%}
+button{font:inherit}
+.top{position:sticky;top:0;z-index:20;background:var(--pri);color:#fff;display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));min-height:52px}
+.top .t{flex:1;min-width:0}
+.top .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px}
+.top .t span{display:block;font-size:12px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .ib{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:10px;padding:8px 10px;cursor:pointer;font-size:13px;font-weight:600}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 14px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:52px;z-index:15;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{white-space:nowrap;padding:8px 14px;border-radius:99px;background:#eef2f1;color:var(--muted);font-weight:600;border:0;font-size:14px;cursor:pointer}
+.tab.on{background:var(--pri);color:#fff}
+.wrap{max-width:860px;margin:0 auto;padding:12px 14px 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:12px 0}
+.card.click{cursor:pointer}
+.card.click:active{background:#f7faf9}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:22px 2px 6px}
+h3{margin:0 0 4px;font-size:17px}
+p{margin:6px 0}
+.btn{appearance:none;border:0;border-radius:12px;padding:11px 16px;font-weight:650;background:var(--pri);color:#fff;min-height:46px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-size:15px}
+.btn.sec{background:var(--soft);color:var(--pri2)}
+.btn.ghost{background:#fff;color:var(--pri2);border:1px solid var(--line)}
+.btn.bad{background:var(--badbg);color:var(--bad)}
+.btn.sm{min-height:36px;padding:7px 12px;font-size:14px;border-radius:10px}
+.btn.big{min-height:58px;font-size:17px;border-radius:14px}
+.btn.block{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btns .btn{flex:1 1 auto}
+input,select,textarea{font:inherit;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--pri);outline-offset:-1px;border-color:transparent}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px;font-weight:650}
+.chk{display:flex;align-items:center;gap:8px;font-weight:500;color:var(--ink);margin:8px 0}
+.chk input{width:auto}
+.row{display:flex;gap:10px}
+.row>*{flex:1;min-width:0}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.g3 input{padding:10px 6px;min-width:0;font-size:14px}
+.pinmk div{width:22px;height:22px;border-radius:50%;background:var(--pri);border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.45)}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap;vertical-align:middle}
+.c-Hadir,.c-aktif,.c-berlangsung{background:var(--okbg);color:var(--ok)}
+.c-Terlambat,.c-menunggu,.c-akan{background:var(--warnbg);color:var(--warn)}
+.c-Sakit{background:var(--infobg);color:var(--info)}
+.c-Izin{background:var(--viobg);color:var(--vio)}
+.c-Alpa,.c-ditutup{background:var(--badbg);color:var(--bad)}
+.c-Belum,.c-belum,.c-selesai,.c-x{background:#edf1f0;color:var(--muted)}
+.list .it{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line)}
+.list .it:last-child{border-bottom:0}
+.list .it.click{cursor:pointer}
+.it .m{flex:1;min-width:0}
+.it .n{font-weight:650;overflow:hidden;text-overflow:ellipsis}
+.it .s{font-size:13px;color:var(--muted)}
+.it select{width:auto;padding:7px 8px;font-size:14px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.center{text-align:center}
+.hint{font-size:13px;color:var(--muted);background:#f6f8f7;border-radius:10px;padding:10px 12px;margin:10px 0}
+.warnbox{font-size:14px;background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 12px;margin:10px 0}
+.errbox{font-size:14px;background:var(--badbg);color:var(--bad);border-radius:10px;padding:10px 12px;margin:10px 0}
+.okbox{font-size:14px;background:var(--okbg);color:var(--ok);border-radius:10px;padding:10px 12px;margin:10px 0}
+.stat{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;text-align:center;margin-top:10px}
+.stat div{background:#f4f7f6;border-radius:10px;padding:7px 2px;font-size:11px;color:var(--muted)}
+.stat b{display:block;font-size:18px;color:var(--ink)}
+.gps{font-size:13px;padding:9px 11px;border-radius:10px;background:#f2f5f4;margin:10px 0;color:var(--muted)}
+.gps.ok{background:var(--okbg);color:var(--ok)}
+.gps.bad{background:var(--badbg);color:var(--bad)}
+.gps.warn{background:var(--warnbg);color:var(--warn)}
+.done{display:flex;align-items:center;gap:12px;background:var(--okbg);border-radius:12px;padding:12px;margin-top:10px}
+.done.T{background:var(--warnbg)}
+.done .ic{width:40px;height:40px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:22px;flex:none}
+.done.T .ic{background:var(--warn)}
+.auth{max-width:430px;margin:0 auto;padding:24px 18px 60px}
+.brand{text-align:center;margin:16px 0 22px}
+.logo{width:76px;height:76px;border-radius:24px;background:var(--pri);color:#fff;display:grid;place-items:center;margin:0 auto 12px}
+.brand h1{font-size:22px;margin:0}
+.seg{display:flex;background:#e4eae8;border-radius:12px;padding:4px;margin-bottom:6px}
+.seg button{flex:1;border:0;background:transparent;padding:10px 6px;border-radius:9px;font-weight:650;color:var(--muted);cursor:pointer}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.rk{border-collapse:collapse;font-size:13px;background:#fff}
+table.rk th,table.rk td{border:1px solid var(--line);padding:5px 7px;text-align:center;white-space:nowrap}
+table.rk th{background:#f3f6f5;font-weight:650}
+table.rk td.nm,table.rk th.nm{text-align:left;position:sticky;left:0;background:#fff;z-index:1;max-width:190px;overflow:hidden;text-overflow:ellipsis}
+table.rk th.nm{background:#f3f6f5}
+.k-H{color:var(--ok);font-weight:700}.k-T{color:var(--warn);font-weight:700}.k-S{color:var(--info);font-weight:700}.k-I{color:var(--vio);font-weight:700}.k-A{color:var(--bad);font-weight:700}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(30px);background:#1d2725;color:#fff;padding:12px 16px;border-radius:12px;font-size:14px;max-width:min(92vw,520px);opacity:0;pointer-events:none;transition:.25s;z-index:80;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.bad{background:var(--bad)}
+#toast.ok{background:var(--ok)}
+.mbg{position:fixed;inset:0;background:rgba(10,22,20,.48);display:flex;align-items:flex-end;justify-content:center;z-index:60}
+.modal{background:#fff;width:100%;max-width:580px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+.modal .mh{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.modal .mh h3{flex:1}
+.x{border:0;background:#eef2f1;border-radius:50%;width:34px;height:34px;font-size:18px;cursor:pointer;color:var(--muted)}
+@media(min-width:640px){.mbg{align-items:center}.modal{border-radius:18px}}
+.spin{width:22px;height:22px;border:3px solid var(--soft);border-top-color:var(--pri);border-radius:50%;animation:sp 1s linear infinite;display:inline-block;vertical-align:middle}
+@keyframes sp{to{transform:rotate(360deg)}}
+.loading{padding:40px;text-align:center;color:var(--muted)}
+#peta{height:240px;border-radius:12px;margin-top:10px;border:1px solid var(--line)}
+.pinbig{font-size:26px;font-weight:800;letter-spacing:.12em;text-align:center;background:var(--soft);color:var(--pri2);border-radius:12px;padding:10px;margin:8px 0}
+.sub{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.qr{display:flex;justify-content:center;margin:8px 0}
+.qr svg{width:min(72vw,300px);height:auto;background:#fff}
+.qrfull{position:fixed;inset:0;background:#fff;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+.qrfull svg{width:min(88vw,70vh);height:auto}
+details summary{cursor:pointer;color:var(--pri2);font-weight:650;margin-top:10px}
+.badge{background:var(--warn);color:#fff;border-radius:99px;padding:1px 7px;font-size:12px}
+.pill{display:inline-block;background:#eef2f1;border-radius:8px;padding:2px 8px;font-size:12px;margin:2px 4px 2px 0}
+#cetak{display:none}
+@media print{
+  body>*:not(#cetak){display:none!important}
+  #cetak{display:block;font-family:Arial,sans-serif;color:#000}
+  #cetak table{border-collapse:collapse;width:100%;font-size:10px}
+  #cetak th,#cetak td{border:1px solid #444;padding:3px 4px;text-align:center}
+  #cetak td.nm{text-align:left}
+  .poster{page-break-after:always;text-align:center;padding-top:10mm}
+  .poster:last-child{page-break-after:auto}
+  .poster svg{width:120mm;height:120mm}
+  .poster h1{font-size:30px;margin:0 0 4px}
+  .poster ol{text-align:left;display:inline-block;font-size:15px}
+  @page{margin:10mm}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast"></div>
+<div id="cetak"></div>
+
+<script>
+/* =====================================================================
+   KONFIGURASI — WAJIB DIISI
+   Tempel URL Web App Apps Script (berakhiran /exec) di bawah ini.
+   ===================================================================== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbwSKPw0sfSfcmbXyb2PtE-DHg4PMsqjCLxrPgSZKUKMtk05BwPO-XxkpE4UuqLf8pPh/exec';
+
+/* Usulan awal untuk formulir penyiapan (boleh diubah saat penyiapan) */
+const USULAN = {
+  instansi: 'Absensi Sidik Jari',
+  pendidik: 'Dr. Herry Sofyandy P., M.Pd., Gr.',
+  kelas: ['1A1 BI', '5A1 PLS', '5A2 PLS', 'X KLN', 'X AKL 1', 'X AKL 2', 'XII AKL 1', 'XII AKL 2'],
+  radius: 50
+};
+/* ===================================================================== */
+
+const LS = 'absensi_sj_v1';       // login pendidik/operator
+const LS_HP = 'absensi_sj_hp';    // sidik jari peserta yang terdaftar di HP ini
+const SVG_FP = '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 5.3A8.6 8.6 0 0 0 3.6 10"/><path d="M20.3 9.2c.4 1 .6 2 .6 3.1v1.2"/><path d="M3.4 14.2c.3-.8.4-1.6.4-2.5"/><path d="M6.1 18.6A12.4 12.4 0 0 0 7.4 13v-1a4.6 4.6 0 0 1 9.2 0v1.3"/><path d="M16.5 17.4c-.2 1.2-.5 2.3-.9 3.4"/><path d="M12 12v1.4a14.8 14.8 0 0 1-2.3 7.9"/><path d="M9.7 9.4A2.6 2.6 0 0 1 14.6 11"/><path d="M13.3 17.3a21 21 0 0 1-1.4 4.3"/></svg>';
+const S = { token: null, tipe: null, info: null, skew: 0, timers: [], tab: 'pertemuan', kelas: null, sesiId: null, edit: false, editMap: {}, filterKelas: '', cari: '' };
+const STATUS = ['Hadir', 'Terlambat', 'Sakit', 'Izin', 'Alpa'];
+const KODE = { Hadir: 'H', Terlambat: 'T', Sakit: 'S', Izin: 'I', Alpa: 'A' };
+const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+/* ---------------- utilitas ---------------- */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const q = v => esc(JSON.stringify(v));
+const pad = n => String(n).padStart(2, '0');
+const app = () => $('#app');
+function fTgl(s, panjang) { if (!s) return ''; const [y, m, d] = s.split('-').map(Number); const dt = new Date(y, m - 1, d); return panjang ? `${HARI[dt.getDay()]}, ${d} ${BULAN[m - 1]} ${y}` : `${HARI[dt.getDay()].slice(0, 3)}, ${d} ${BLN[m - 1]} ${y}`; }
+function jm(s) { return String(s || '').slice(0, 5); }
+function nowSrv() { return new Date(Date.now() + S.skew); }
+function tglSrv(d = nowSrv()) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+function jamSrv(d = nowSrv(), tambahMenit = 0) { const x = new Date(d.getTime() + tambahMenit * 60000); return `${pad(x.getHours())}:${pad(x.getMinutes())}`; }
+function setSkew(iso) { if (!iso) return; const m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})/.exec(iso); if (m) S.skew = new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime() - Date.now(); }
+function jarak(lat1, lng1, lat2, lng2) { const R = 6371000, r = Math.PI / 180, a = Math.sin((lat2 - lat1) * r / 2) ** 2 + Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin((lng2 - lng1) * r / 2) ** 2; return 2 * R * Math.asin(Math.min(1, Math.sqrt(a))); }
+function chip(st, teks) { const cls = { 'akan datang': 'akan' }[st] || st || 'x'; return `<span class="chip c-${esc(cls)}">${esc(teks || st)}</span>`; }
+function stLabel(st) { return { berlangsung: 'Berlangsung', 'akan datang': 'Akan datang', selesai: 'Selesai', ditutup: 'Ditutup' }[st] || st; }
+function fpLabel(st) { return { aktif: 'Sidik jari aktif', menunggu: 'Menunggu persetujuan', belum: 'Belum daftar' }[st] || st; }
+function clearTimers() { S.timers.forEach(t => clearInterval(t)); S.timers = []; }
+function every(ms, fn) { S.timers.push(setInterval(fn, ms)); }
+function simpanLS() { try { localStorage.setItem(LS, JSON.stringify({ token: S.token, tipe: S.tipe })); } catch (e) {} }
+function bacaLS() { try { return JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) { return null; } }
+function loadScript(src) { return new Promise((ok, no) => { if ($(`script[src="${src}"]`)) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('Gagal memuat pustaka. Periksa koneksi internet.')); document.head.appendChild(s); }); }
+function loadCss(href) { if ($(`link[href="${href}"]`)) return; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.appendChild(l); }
+const XLSX_URL = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+const QR_URL = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';
+const LEAF_JS = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
+const LEAF_CSS = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';
+
+function toast(msg, tipe = '', lama = 3800) {
+  const t = $('#toast'); t.textContent = msg; t.className = 'on ' + tipe;
+  clearTimeout(toast._t); toast._t = setTimeout(() => { t.className = tipe; }, lama);
+}
+function modal(html) {
+  tutupModal();
+  const bg = document.createElement('div'); bg.className = 'mbg'; bg.id = 'mbg';
+  bg.innerHTML = `<div class="modal" role="dialog">${html}</div>`;
+  bg.addEventListener('click', e => { if (e.target === bg) tutupModal(); });
+  document.body.appendChild(bg);
+  return bg.firstChild;
+}
+function mHead(judul) { return `<div class="mh"><h3>${esc(judul)}</h3><button class="x" onclick="tutupModal()" aria-label="Tutup">✕</button></div>`; }
+function tutupModal() { const m = $('#mbg'); if (m) m.remove(); if (S.peta) { const pt = S.peta; S.peta = null; petaSegarkan = () => {}; try { pt.remove(); } catch (e) {} } }
+function konfirmasi(judul, pesan, label = 'Ya, lanjutkan', bahaya = true) {
+  return new Promise(ok => {
+    modal(`${mHead(judul)}<p>${pesan}</p><div class="btns"><button class="btn ghost" id="kTidak">Batal</button><button class="btn ${bahaya ? 'bad' : ''}" id="kYa">${esc(label)}</button></div>`);
+    $('#kTidak').onclick = () => { tutupModal(); ok(false); };
+    $('#kYa').onclick = () => { tutupModal(); ok(true); };
+  });
+}
+async function sibuk(btn, fn, teks = 'Memproses…') {
+  if (btn && btn.disabled) return;
+  const asli = btn ? btn.innerHTML : '';
+  if (btn) { btn.disabled = true; btn.innerHTML = `<span class="spin" style="width:18px;height:18px;border-width:2px"></span> ${esc(teks)}`; }
+  try { return await fn(); } finally { if (btn && document.body.contains(btn)) { btn.disabled = false; btn.innerHTML = asli; } }
+}
+const loadingHtml = '<div class="loading"><span class="spin"></span><p>Memuat…</p></div>';
+
+/* ---------------- server ---------------- */
+async function api(action, data = {}) {
+  let res;
+  try { res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(Object.assign({ action, token: S.token }, data)) }); }
+  catch (e) { throw new Error('Tidak dapat terhubung ke server. Periksa koneksi internet.'); }
+  let j;
+  try { j = await res.json(); } catch (e) { throw new Error('Jawaban server tidak terbaca. Pastikan URL Web App benar dan aksesnya "Siapa saja".'); }
+  if (j.waktu) setSkew(j.waktu);
+  if (!j.ok) {
+    const err = new Error(j.pesan || 'Terjadi kesalahan.'); err.kode = j.kode;
+    if (j.kode === 'AUTH') { keluar(true); toast(err.message, 'bad'); }
+    throw err;
+  }
+  return j;
+}
+
+/* ---------------- sidik jari (WebAuthn / passkey) ---------------- */
+const B64U = {
+  enc(buf) { const b = new Uint8Array(buf); let s = ''; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); },
+  dec(str) { str = String(str).replace(/-/g, '+').replace(/_/g, '/'); while (str.length % 4) str += '='; const s = atob(str), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; }
+};
+const FP = {
+  async tersedia() { try { return !!(window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); } catch (e) { return false; } },
+  async daftar(o) {
+    const cred = await navigator.credentials.create({ publicKey: {
+      challenge: B64U.dec(o.challenge), rp: { name: o.rpName || 'Absensi', id: location.hostname },
+      user: { id: B64U.dec(o.user.id), name: o.user.name, displayName: o.user.displayName },
+      pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+      authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred', requireResidentKey: false },
+      excludeCredentials: (o.exclude || []).map(id => ({ type: 'public-key', id: B64U.dec(id) })),
+      timeout: 90000, attestation: 'none' } });
+    const r = cred.response;
+    const pk = typeof r.getPublicKey === 'function' ? r.getPublicKey() : null;
+    if (!pk) throw new Error('Browser ini belum mendukung pendaftaran sidik jari. Perbarui Chrome/Safari ke versi terbaru.');
+    return { credId: cred.id, alg: r.getPublicKeyAlgorithm(), publicKey: B64U.enc(pk), clientDataJSON: B64U.enc(r.clientDataJSON), authenticatorData: B64U.enc(r.getAuthenticatorData()), perangkat: perangkatInfo() };
+  },
+  async verifikasi(o) {
+    const a = await navigator.credentials.get({ publicKey: {
+      challenge: B64U.dec(o.challenge), rpId: location.hostname, userVerification: 'required', timeout: 90000,
+      allowCredentials: (o.allow || []).map(id => ({ type: 'public-key', id: B64U.dec(id) })) } });
+    const r = a.response;
+    return { credId: a.id, clientDataJSON: B64U.enc(r.clientDataJSON), authenticatorData: B64U.enc(r.authenticatorData), signature: B64U.enc(r.signature) };
+  },
+  pesan(e) {
+    const n = e && e.name;
+    if (n === 'NotAllowedError') return 'Verifikasi dibatalkan atau waktunya habis. Silakan coba lagi.';
+    if (n === 'InvalidStateError') return 'Sidik jari HP ini sudah terdaftar untuk akun ini.';
+    if (n === 'SecurityError') return 'Buka aplikasi dari alamat resminya (https://…github.io) agar sidik jari bisa dipakai.';
+    if (n === 'NotSupportedError') return 'Perangkat/browser ini belum mendukung verifikasi sidik jari.';
+    return (e && e.message) || String(e);
+  }
+};
+function perangkatInfo() {
+  const u = navigator.userAgent;
+  const os = (/Android [\d.]+/.exec(u) || [])[0] || (/iPhone|iPad/.test(u) ? 'iOS ' + ((/OS (\d+)_/.exec(u) || [])[1] || '') : /Windows/.test(u) ? 'Windows' : /Mac OS X/.test(u) ? 'macOS' : /Linux/.test(u) ? 'Linux' : 'Perangkat');
+  const model = (/;\s*([^;()]+?)\s+Build\//.exec(u) || [])[1] || '';
+  const br = /EdgA?\//.test(u) ? 'Edge' : /SamsungBrowser/.test(u) ? 'Samsung Internet' : /CriOS|Chrome\//.test(u) ? 'Chrome' : /Firefox|FxiOS/.test(u) ? 'Firefox' : /Safari/.test(u) ? 'Safari' : 'Browser';
+  return [model, os.trim(), br].filter(Boolean).join(' · ');
+}
+/* Tantangan (challenge) diambil lebih dulu supaya pemindaian sidik jari langsung muncul saat tombol ditekan. */
+const OPSI = {
+  data: {}, waktu: {},
+  set(k, o) { this.data[k] = o; this.waktu[k] = Date.now(); },
+  ambil(k) { const o = this.data[k]; return o && Date.now() - this.waktu[k] < 240000 ? o : null; },
+  hapus(k) { delete this.data[k]; },
+  async muat(k, mode) { const r = await api('opsiSidikJari', { mode }); this.set(k, r.opsi); return r.opsi; }
+};
+
+/* ---------------- GPS ---------------- */
+const GPS = {
+  id: null, pos: null, err: null, cb: null,
+  mulai(cb) {
+    this.cb = cb;
+    if (this.id != null) { cb && cb(); return; }
+    if (!navigator.geolocation) { this.err = 'Perangkat tidak mendukung lokasi (GPS).'; cb && cb(); return; }
+    this.id = navigator.geolocation.watchPosition(p => {
+      this.pos = { lat: p.coords.latitude, lng: p.coords.longitude, akurasi: p.coords.accuracy, t: Date.now() }; this.err = null; this.cb && this.cb();
+    }, e => {
+      this.err = e.code === 1 ? 'Izin lokasi ditolak. Izinkan akses lokasi untuk situs ini di pengaturan browser, lalu muat ulang.' : 'Lokasi belum didapat. Pastikan GPS/Lokasi HP aktif.'; this.cb && this.cb();
+    }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 });
+  },
+  henti() { if (this.id != null && navigator.geolocation) navigator.geolocation.clearWatch(this.id); this.id = null; this.cb = null; },
+  sekali() { return new Promise((ok, no) => { if (!navigator.geolocation) return no(new Error('Perangkat tidak mendukung lokasi.')); navigator.geolocation.getCurrentPosition(p => ok({ lat: p.coords.latitude, lng: p.coords.longitude, akurasi: p.coords.accuracy }), e => no(new Error(e.code === 1 ? 'Izin lokasi ditolak.' : 'Lokasi tidak didapat. Aktifkan GPS.')), { enableHighAccuracy: true, timeout: 25000, maximumAge: 0 }); }); }
+};
+
+/* ---------------- awal ---------------- */
+async function mulai() {
+  if (!API_URL || /TEMPEL_URL/.test(API_URL)) return tampilBelumAtur();
+  S.kodeKelas = new URLSearchParams(location.search).get('k');
+  const ls = bacaLS();
+  if (ls && ls.token && ls.tipe === 'pengguna') { S.token = ls.token; S.tipe = 'pengguna'; }
+  app().innerHTML = loadingHtml;
+  try { S.info = await api('ping'); }
+  catch (e) { app().innerHTML = `<div class="auth"><div class="errbox">${esc(e.message)}</div><button class="btn block" onclick="mulai()">Coba lagi</button></div>`; return; }
+  document.title = S.info.instansi || 'Absensi Sidik Jari';
+  if (!S.info.siap) return tampilPenyiapan();
+  if (S.token && !S.kodeKelas) return bukaStaf();
+  return bukaHp();
+}
+function keluar(diam) {
+  clearTimers(); GPS.henti(); tutupModal();
+  S.token = null; S.tipe = null; S.saya = null; S.ad = null; S.sesiId = null; S.edit = false;
+  try { localStorage.removeItem(LS); } catch (e) {}
+  if (!diam) toast('Anda telah keluar.');
+  if (S.info && S.info.siap) bukaHp(); else mulai();
+}
+function tampilBelumAtur() {
+  app().innerHTML = `<div class="auth"><div class="brand"><div class="logo">${SVG_FP}</div><h1>Belum terhubung ke server</h1></div>
+  <div class="card"><p>Buka file <b>index.html</b>, cari baris <code>const API_URL = '…'</code>, lalu tempel URL Web App Apps Script (berakhiran <b>/exec</b>). Simpan, lalu muat ulang halaman ini.</p><p class="muted small">Panduan lengkap ada di README.md.</p></div></div>`;
+}
+
+/* ---------------- penyiapan awal ---------------- */
+function tampilPenyiapan() {
+  app().innerHTML = `<div class="auth"><div class="brand"><div class="logo">${SVG_FP}</div><h1>Penyiapan Awal</h1><p class="muted">Buat akun pendidik (pengelola). Langkah ini hanya sekali.</p></div>
+  <form class="card" id="fSetup">
+    <label>Judul aplikasi / instansi</label><input name="instansi" value="${esc(USULAN.instansi)}" maxlength="80">
+    <label>Nama pendidik (tampil di rekap)</label><input name="nama" value="${esc(USULAN.pendidik)}" required maxlength="100">
+    <div class="row"><div><label>Username</label><input name="username" required autocomplete="username" autocapitalize="none" placeholder="mis. herry"></div>
+    <div><label>Kata sandi</label><input name="password" type="password" required minlength="6" autocomplete="new-password"></div></div>
+    <label>Daftar kelas (satu per baris)</label><textarea name="kelas" rows="5">${esc(USULAN.kelas.join('\n'))}</textarea>
+    <h2>Titik lokasi absen utama</h2>
+    <p class="muted small">Berdirilah di lokasi kelas/sekolah lalu tekan tombol di bawah, atau isi koordinat manual. Bisa ditambah/diubah nanti.</p>
+    <button type="button" class="btn sec block" id="bLokSaya">📍 Pakai lokasi saya sekarang</button>
+    <div class="row"><div><label>Nama lokasi</label><input name="lokasiNama" value="Lokasi Utama"></div><div><label>Radius (m)</label><input name="radius" type="number" min="10" max="5000" value="${USULAN.radius}"></div></div>
+    <div class="row"><div><label>Lintang (lat)</label><input name="lat" inputmode="decimal" placeholder="-1.6xxxxx"></div><div><label>Bujur (lng)</label><input name="lng" inputmode="decimal" placeholder="103.2xxxxx"></div></div>
+    <div id="setupErr"></div>
+    <button class="btn block big" style="margin-top:16px" id="bSetup">Simpan & Mulai</button>
+  </form></div>`;
+  $('#bLokSaya').onclick = e => sibuk(e.currentTarget, async () => {
+    try { const p = await GPS.sekali(); $('[name=lat]').value = p.lat.toFixed(6); $('[name=lng]').value = p.lng.toFixed(6); toast(`Lokasi didapat (akurasi ±${Math.round(p.akurasi)} m).`, 'ok'); }
+    catch (er) { toast(er.message, 'bad'); }
+  }, 'Mencari lokasi…');
+  $('#fSetup').onsubmit = e => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(e.target));
+    sibuk($('#bSetup'), async () => {
+      try {
+        const r = await api('setupAwal', { origin: location.origin, data: d });
+        S.token = r.token; S.tipe = 'pengguna'; simpanLS();
+        S.info.siap = true; toast('Penyiapan selesai. Selamat datang!', 'ok'); bukaStaf();
+      } catch (er) { $('#setupErr').innerHTML = `<div class="errbox">${esc(er.message)}</div>`; }
+    }, 'Menyimpan…');
+  };
+}
+
+/* ---------------- masuk ---------------- */
+function tampilMasuk() {
+  S.view = 'masuk'; clearTimers(); GPS.henti();
+  app().innerHTML = `<div class="auth"><div class="brand"><div class="logo">${SVG_FP}</div><h1>${esc(S.info.instansi)}</h1><p class="muted">Masuk pendidik / operator</p></div>
+  <form class="card" id="fMasuk"><label>Username</label><input name="username" required autocomplete="username" autocapitalize="none">
+    <label>Kata sandi</label><input name="password" type="password" required autocomplete="current-password">
+    <div id="masukErr"></div><button class="btn block big" style="margin-top:14px" id="bMasuk">Masuk</button></form>
+  <p class="center small"><a href="#" onclick="bukaHp();return false">← Kembali ke halaman absen peserta</a></p></div>`;
+  $('#fMasuk').onsubmit = e => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(e.target));
+    sibuk($('#bMasuk'), async () => {
+      try { const r = await api('login', d); S.token = r.token; S.tipe = 'pengguna'; simpanLS(); bukaStaf(); }
+      catch (er) { $('#masukErr').innerHTML = `<div class="errbox">${esc(er.message)}</div>`; }
+    }, 'Masuk…');
+  };
+}
+
+function topbar(judul, sub, kanan) {
+  return `<div class="top"><div class="t"><b>${esc(judul)}</b><span>${esc(sub || '')}</span></div>${kanan == null ? '<button class="ib" onclick="keluar()">Keluar</button>' : kanan}</div>`;
+}
+
+/* =====================================================================
+   PESERTA TANPA AKUN — buka tautan/QR kelas, absen dengan sidik jari HP
+   ===================================================================== */
+function hpAkun() { try { return JSON.parse(localStorage.getItem(LS_HP) || '[]'); } catch (e) { return []; } }
+function hpSimpan(list) { try { localStorage.setItem(LS_HP, JSON.stringify(list.slice(0, 10))); } catch (e) {} }
+function hpTambah(a) { const l = hpAkun().filter(x => x.credId !== a.credId && x.nis !== a.nis); l.unshift(a); hpSimpan(l); }
+function urlKelas(kode) { return location.origin + location.pathname + '?k=' + encodeURIComponent(kode); }
+function sudahAbsen(s) { return s.absen && s.absen.status !== 'Alpa'; }
+function topbarHp() {
+  return topbar(S.info.instansi, 'Absensi peserta', S.token ? '<button class="ib" onclick="history.replaceState(null,\'\',location.pathname);S.kodeKelas=null;bukaStaf()">Dasbor</button>' : '<button class="ib" onclick="tampilMasuk()">Operator</button>');
+}
+
+async function bukaHp(diam) {
+  S.view = 'hp';
+  if (!diam) { clearTimers(); tutupModal(); app().innerHTML = topbarHp() + `<div class="wrap">${loadingHtml}</div>`; }
+  const lokal = hpAkun();
+  let st, tautan = null;
+  try {
+    const tugas = [api('statusHp', { credIds: lokal.map(x => x.credId) }), api('opsiAbsen')];
+    if (S.kodeKelas) tugas.push(api('kelasTautan', { k: S.kodeKelas }).catch(e => ({ galat: e.message })));
+    const hasil = await Promise.all(tugas);
+    st = hasil[0]; OPSI.set('anon', hasil[1]); tautan = hasil[2] || null;
+  } catch (e) {
+    if (!diam) app().innerHTML = topbarHp() + `<div class="wrap"><div class="errbox">${esc(e.message)}</div><button class="btn block" onclick="bukaHp()">Coba lagi</button></div>`;
+    return;
+  }
+  hpSimpan(st.akun.map(a => ({ credId: a.credId, nis: a.nis, nama: a.nama, kelas: a.kelas })));
+  S.hp = st; S.tautan = tautan;
+  if (S.sibukAbsen) return;
+  renderHp();
+  const perluGps = st.akun.some(a => a.status === 'aktif' && a.sesi.some(x => x.lokasi && x.state === 'berlangsung' && !sudahAbsen(x))) || (!st.akun.length && !tautan);
+  if (perluGps) GPS.mulai(perbaruiGps); else GPS.henti();
+  if (!diam) every(60000, () => { if (!document.hidden && !S.sibukAbsen && !$('#mbg')) bukaHp(true); });
+  // OTOMATIS: HP yang sudah terdaftar langsung diminta sidik jari begitu tautan dibuka
+  const target = st.akun.filter(a => a.status === 'aktif' && a.sesi.some(x => x.state === 'berlangsung' && !sudahAbsen(x)));
+  if (target.length && !S.autoSudah && !$('#mbg')) { S.autoSudah = true; absenHp(target.map(a => a.credId), null, null, true); }
+}
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && S.view === 'hp' && !S.sibukAbsen && !$('#mbg')) { S.autoSudah = false; bukaHp(); }
+});
+function renderHp() {
+  const st = S.hp, t = S.tautan;
+  S.gpsBox = [];
+  let html = st.akun.map((a, i) => kartuAkunHp(a, i)).join('');
+  if (!st.akun.length && !(t && !t.galat)) {
+    S.gpsBox.push({ box: 'gps-umum', btn: null, lokasi: null });
+    html += `<div class="card center"><div style="color:var(--pri)">${SVG_FP}</div><h3>Absen dengan sidik jari</h3>
+      <p class="small muted">Sudah mendaftarkan sidik jari di HP ini? Tekan tombol di bawah, lalu tempelkan jari Anda.</p>
+      <div class="gps" id="gps-umum">Mencari lokasi…</div>
+      <button class="btn block big" onclick="absenHp(null, null, this)">${SVG_FP.replace('width="40" height="40"', 'width="24" height="24"')} Absen dengan Sidik Jari</button></div>
+      <div class="hint">Belum terdaftar? Buka <b>tautan kelas</b> yang dibagikan operator/pendidik, atau pindai <b>QR kelas</b> di HP operator dengan kamera HP Anda.</div>`;
+  }
+  if (t && t.galat) html += `<div class="errbox">${esc(t.galat)}</div>`;
+  else if (t && st.akun.some(a => a.kelas === t.kelas)) html += `<details class="card"><summary>Daftarkan nama lain di HP ini (${esc(t.kelas)})</summary>${bagianDaftar(t)}</details>`;
+  else if (t) html += bagianDaftar(t);
+  app().innerHTML = topbarHp() + `<div class="wrap">${html}
+    <div class="btns"><button class="btn ghost sm" onclick="bukaHp()">⟳ Muat ulang</button>${st.akun.length && !t ? '<button class="btn ghost sm" onclick="absenHp(null, null, this)">Absen untuk nama lain di HP ini</button>' : ''}</div></div>`;
+  perbaruiGps();
+}
+function kartuAkunHp(a, i) {
+  const head = `<div class="row" style="align-items:center"><div><h3>${esc(a.nama)}</h3><div class="small muted">${esc(a.kelas)} · NIS ${esc(a.nis)}</div></div><div style="flex:none">${chip(a.status, a.status === 'aktif' ? 'Sidik jari aktif' : 'Menunggu')}</div></div>`;
+  if (a.status !== 'aktif') return `<div class="card">${head}<div class="warnbox">Sidik jari HP ini sudah didaftarkan untuk ${esc(a.nama)} dan <b>menunggu persetujuan</b> operator/pendidik. Setelah disetujui, tekan Muat ulang.</div></div>`;
+  const sesi = a.sesi.length ? a.sesi.map(x => kartuSesiHp(a, x, i)).join('') : '<div class="sub small muted">Belum ada sesi absen untuk kelas ini hari ini.</div>';
+  const riw = a.riwayat.length ? `<details><summary>Riwayat kehadiran</summary><div class="list">${a.riwayat.map(r => `<div class="it"><div class="m"><div class="n">${esc(r.keterangan || 'Pertemuan')}</div><div class="s">${esc(fTgl(r.tanggal))}${r.waktu ? ' · ' + esc(jm(r.waktu)) : ''} · ${esc(r.metode)}</div></div>${chip(r.status)}</div>`).join('')}</div></details>` : '';
+  return `<div class="card">${head}${sesi}${riw}</div>`;
+}
+function kartuSesiHp(a, s, i) {
+  const lok = s.lokasi, kunci = `${i}-${s.id}`;
+  let isi;
+  if (sudahAbsen(s)) {
+    const x = s.absen;
+    isi = `<div class="done ${x.status === 'Hadir' ? '' : 'T'}"><div class="ic">✓</div><div><b>${esc(x.status)}</b>${x.waktu ? ' · pukul ' + esc(jm(x.waktu)) : ''}<div class="small muted">${esc(x.metode)}${x.jarak_m !== '' && x.jarak_m != null ? ' · ' + esc(x.jarak_m) + ' m dari titik' : ''}</div></div></div>`;
+  } else if (s.state === 'berlangsung') {
+    if (lok) S.gpsBox.push({ box: 'gps-' + kunci, btn: 'bAbsen-' + kunci, lokasi: lok });
+    isi = `${lok ? `<div class="gps" id="gps-${esc(kunci)}">Mencari lokasi Anda…</div>` : '<div class="gps ok">Sesi ini tanpa batas lokasi.</div>'}
+      <button class="btn block big" id="bAbsen-${esc(kunci)}" onclick="absenHp([${q(a.credId)}], ${q(s.id)}, this)">${SVG_FP.replace('width="40" height="40"', 'width="24" height="24"')} Absen dengan Sidik Jari</button>`;
+  } else if (s.state === 'akan datang') isi = `<div class="gps">Absen dibuka pukul ${esc(jm(s.mulai))}.</div>`;
+  else isi = `<div class="gps bad">Sesi sudah ditutup.${s.absen ? ' Status: ' + esc(s.absen.status) : ''}</div>`;
+  return `<div class="sub"><div class="row" style="align-items:flex-start"><div><b>${esc(s.keterangan || 'Pertemuan')}</b>
+    <div class="small muted">${esc(jm(s.mulai))}–${esc(jm(s.selesai))} · tepat waktu s.d. ${esc(jm(s.batas_tepat))}</div>
+    ${lok ? `<div class="small muted">📍 ${esc(lok.nama)} · radius ${esc(lok.radius)} m · <a href="https://www.google.com/maps?q=${lok.lat},${lok.lng}" target="_blank" rel="noopener">peta</a></div>` : ''}</div>
+    <div style="flex:none">${chip(s.state, stLabel(s.state))}</div></div>${isi}</div>`;
+}
+function perbaruiGps() {
+  if (!S.gpsBox) return;
+  const maxA = (S.hp && S.hp.maxAkurasi) || 100;
+  S.gpsBox.forEach(g => {
+    const box = $('#' + CSS.escape(g.box));
+    if (!box) return;
+    if (GPS.err) { box.className = 'gps bad'; box.textContent = GPS.err; }
+    else if (!GPS.pos) { box.className = 'gps'; box.innerHTML = '<span class="spin" style="width:14px;height:14px;border-width:2px"></span> Mencari lokasi Anda… (izinkan akses lokasi)'; }
+    else if (!g.lokasi) { const ak = Math.round(GPS.pos.akurasi); box.className = ak > maxA ? 'gps warn' : 'gps ok'; box.textContent = ak > maxA ? `Sinyal GPS belum akurat (±${ak} m).` : `Lokasi terbaca (akurasi ±${ak} m).`; }
+    else {
+      const jr = Math.round(jarak(GPS.pos.lat, GPS.pos.lng, g.lokasi.lat, g.lokasi.lng)), ak = Math.round(GPS.pos.akurasi);
+      if (ak > maxA) { box.className = 'gps warn'; box.textContent = `Sinyal GPS belum akurat (±${ak} m). Tunggu sebentar atau pindah ke area terbuka.`; }
+      else if (jr > g.lokasi.radius) { box.className = 'gps bad'; box.textContent = `Anda ${jr} m dari ${g.lokasi.nama} (batas ${g.lokasi.radius} m). Dekati lokasi absen.`; }
+      else { box.className = 'gps ok'; box.textContent = `✓ Di dalam area: ${jr} m dari ${g.lokasi.nama} (akurasi ±${ak} m).`; }
+    }
+  });
+}
+function bagianDaftar(t) {
+  const diHp = new Set(S.hp.akun.map(a => a.nis));
+  return `<h2>Daftarkan sidik jari · ${esc(t.kelas)}</h2><div class="card"><p class="small">Pilih <b>nama Anda sendiri</b>, lalu pindai sidik jari di HP ini. Cukup sekali.</p><div id="fpWarn"></div>
+    <input type="search" placeholder="Cari nama…" oninput="saringNama(this.value)">
+    <div class="list" id="daftarNama">${t.peserta.map(p => `<div class="it ${p.status === 'belum' ? 'click' : ''}" data-nama="${esc(p.nama.toLowerCase())}" ${p.status === 'belum' ? `onclick="pilihNama(${q(p.nis)})"` : ''}>
+      <div class="m"><div class="n">${esc(p.nama)}</div><div class="s">NIS …${esc(String(p.nis).slice(-3))}</div></div>
+      ${diHp.has(p.nis) ? chip('aktif', 'HP ini') : p.status === 'belum' ? '<span class="btn sm sec">Pilih</span>' : chip(p.status, p.status === 'aktif' ? 'Terdaftar' : 'Menunggu')}</div>`).join('') || '<p class="muted center">Belum ada peserta di kelas ini.</p>'}</div></div>`;
+}
+function saringNama(v) { v = v.toLowerCase(); $$('#daftarNama .it').forEach(el => { el.hidden = v && !el.dataset.nama.includes(v); }); }
+function cekBrowserFp() {
+  FP.tersedia().then(ok => {
+    const inApp = /; wv\)|FBAN|FBAV|Instagram|Line\/|WhatsApp/i.test(navigator.userAgent), el = $('#fpWarn2');
+    if ((!ok || inApp) && el) el.innerHTML = inApp
+      ? '<div class="warnbox">Halaman ini terbuka di browser bawaan aplikasi (mis. WhatsApp). Salin tautannya lalu buka di <b>Chrome</b> (Android) atau <b>Safari</b> (iPhone).</div>'
+      : '<div class="warnbox">HP/browser ini belum mengaktifkan kunci layar atau sidik jari. Aktifkan di Pengaturan HP → Keamanan → Sidik jari, lalu buka lagi lewat Chrome (Android) atau Safari (iPhone).</div>';
+  });
+}
+async function pilihNama(nis) {
+  const p = S.tautan.peserta.find(x => x.nis === nis);
+  modal(`${mHead('Daftarkan sidik jari')}<p>Sidik jari HP ini akan didaftarkan untuk:</p><div class="pinbig" style="letter-spacing:0;font-size:20px">${esc(p.nama)}</div>
+    <p class="small muted">${esc(S.tautan.kelas)} · Pastikan ini nama Anda sendiri. Setiap pendaftaran tercatat dan diperiksa operator/pendidik.</p><div id="fpWarn2"></div>
+    <button class="btn block big" id="bDaftarHp" disabled>Menyiapkan…</button>`);
+  cekBrowserFp();
+  try {
+    const r = await api('opsiDaftarPeserta', { k: S.kodeKelas, nis });
+    OPSI.set('daftarHp', r.opsi); S.daftarNis = nis;
+    const b = $('#bDaftarHp');
+    if (b) { b.disabled = false; b.innerHTML = SVG_FP.replace('width="40" height="40"', 'width="24" height="24"') + ' Pindai sidik jari'; b.onclick = () => daftarHp(b); }
+  } catch (e) { const b = $('#bDaftarHp'); if (b) b.outerHTML = `<div class="errbox">${esc(e.message)}</div>`; }
+}
+async function daftarHp(btn) {
+  const o = OPSI.ambil('daftarHp');
+  if (!o) { tutupModal(); pilihNama(S.daftarNis); return; }
+  let data;
+  try { data = await FP.daftar(o); }
+  catch (e) { OPSI.hapus('daftarHp'); toast(FP.pesan(e), 'bad', 5000); tutupModal(); pilihNama(S.daftarNis); return; }
+  OPSI.hapus('daftarHp');
+  await sibuk(btn, async () => {
+    try {
+      const r = await api('daftarPeserta', Object.assign({ k: S.kodeKelas, nis: S.daftarNis }, data));
+      hpTambah({ credId: r.credId, nis: r.peserta.nis, nama: r.peserta.nama, kelas: r.peserta.kelas });
+      history.replaceState(null, '', location.pathname); S.kodeKelas = null;
+      if (r.status === 'aktif') { tutupModal(); toast(`Sidik jari ${r.peserta.nama} aktif.`, 'ok'); S.autoSudah = false; bukaHp(); return; }
+      modal(`${mHead('Sidik jari terdaftar')}<div class="okbox">${r.status === 'menunggu' ? `Berhasil. Sekarang <b>minta operator/pendidik menyetujui</b> pendaftaran ${esc(r.peserta.nama)}.` : `Sidik jari ${esc(r.peserta.nama)} aktif. Anda sudah bisa absen dari HP ini.`}</div>
+        <p class="small muted">Selanjutnya cukup buka alamat aplikasi ini (simpan ke layar utama HP), lalu tekan <b>Absen dengan Sidik Jari</b> saat sesi dibuka.</p><button class="btn block" onclick="tutupModal()">OK</button>`);
+    } catch (e) { toast(e.message, 'bad', 6000); }
+  }, 'Menyimpan…');
+  bukaHp(true);
+}
+function perluGpsUntuk(credIds) {
+  if (!credIds || !S.hp) return true;
+  return S.hp.akun.some(a => credIds.indexOf(a.credId) >= 0 && a.sesi.some(x => x.lokasi && x.state === 'berlangsung' && !sudahAbsen(x)));
+}
+function tungguGps(maxA, batasMs, info) {
+  return new Promise(selesai => {
+    const t0 = Date.now(); let beres = false;
+    const cek = () => {
+      if (beres) return;
+      const p = GPS.pos;
+      if (info) info(p);
+      const segar = p && Date.now() - p.t < 30000;
+      if ((segar && p.akurasi <= maxA) || (GPS.err && !p) || Date.now() - t0 > batasMs) { beres = true; clearInterval(iv); selesai(segar ? p : null); }
+    };
+    const iv = setInterval(cek, 400); cek();
+  });
+}
+function layarProses(judul, teks) {
+  const ada = $('#prosesJudul');
+  if (ada) { ada.textContent = judul; $('#prosesInfo').textContent = teks || ''; return; }
+  modal(`<div class="center" style="padding:18px 0"><div style="color:var(--pri)">${SVG_FP.replace('width="40" height="40"', 'width="64" height="64"')}</div><h3 id="prosesJudul" style="margin-top:10px">${esc(judul)}</h3><p class="muted" id="prosesInfo">${esc(teks || '')}</p><span class="spin"></span></div>`);
+}
+/** Absen: tempel sidik jari → (ambil lokasi) → tersimpan otomatis atas nama pemilik sidik jari. */
+async function absenHp(credIds, sesiId, btn, otomatis) {
+  if (S.sibukAbsen) return;
+  const o = OPSI.ambil('anon');
+  if (!o) { await sibuk(btn, async () => { try { OPSI.set('anon', await api('opsiAbsen')); toast('Siap. Tekan tombol Absen sekali lagi.'); } catch (e) { toast(e.message, 'bad'); } }, 'Menyiapkan…'); return; }
+  S.sibukAbsen = true;
+  const perluGps = perluGpsUntuk(credIds);
+  if (perluGps) GPS.mulai(perbaruiGps);
+  if (otomatis) layarProses('Tempelkan jari Anda', 'Gunakan sensor sidik jari HP untuk absen.');
+  let bukti;
+  try { bukti = await FP.verifikasi({ challenge: o.challenge, allow: credIds || [] }); }
+  catch (e) {
+    S.sibukAbsen = false; OPSI.hapus('anon'); api('opsiAbsen').then(x => OPSI.set('anon', x)).catch(() => {});
+    tutupModal();
+    toast(otomatis ? 'Ketuk tombol "Absen dengan Sidik Jari" lalu tempelkan jari Anda.' : FP.pesan(e), otomatis ? '' : 'bad', 5000);
+    return;
+  }
+  OPSI.hapus('anon');
+  try { navigator.vibrate && navigator.vibrate(60); } catch (e) {}
+  layarProses('✓ Sidik jari cocok', perluGps ? 'Mengambil lokasi GPS…' : 'Menyimpan absen…');
+  const maxA = (S.hp && S.hp.maxAkurasi) || 100;
+  const pos = perluGps ? await tungguGps(maxA, credIds ? 25000 : 12000, p => { if ($('#prosesInfo') && p) $('#prosesInfo').textContent = `Mengambil lokasi GPS… (akurasi ±${Math.round(p.akurasi)} m)`; }) : GPS.pos;
+  layarProses('✓ Sidik jari cocok', 'Menyimpan absen…');
+  try {
+    const r = await api('absenHp', { cid: o.cid, sesiId, bukti, lat: pos ? pos.lat : null, lng: pos ? pos.lng : null, akurasi: pos ? pos.akurasi : null, perangkat: perangkatInfo() });
+    const a = r.absen, p = r.peserta;
+    hpTambah({ credId: p.credId, nis: p.nis, nama: p.nama, kelas: p.kelas });
+    try { navigator.vibrate && navigator.vibrate([80, 60, 80]); } catch (e) {}
+    modal(`<div class="center" style="padding:10px 0"><div class="done ${a.status === 'Hadir' ? '' : 'T'}" style="justify-content:center;flex-direction:column;padding:22px"><div class="ic" style="width:64px;height:64px;font-size:34px">✓</div>
+      <h3 style="margin-top:8px">${r.sudah ? 'Sudah tercatat' : 'Absen berhasil'}</h3><div style="font-size:19px"><b>${esc(p.nama)}</b></div><div class="small muted">${esc(p.kelas)}${r.keterangan ? ' · ' + esc(r.keterangan) : ''}</div>
+      <div style="margin-top:6px"><b>${esc(a.status)}</b>${a.waktu ? ' · pukul ' + esc(jm(a.waktu)) : ''}</div>${a.jarak_m !== '' && a.jarak_m != null ? `<div class="small muted">${esc(a.jarak_m)} m dari titik absen</div>` : ''}</div>
+      <button class="btn block" style="margin-top:14px" onclick="tutupModal()">Selesai</button></div>`);
+  } catch (e) {
+    if (e.kode === 'NO_FP' && bukti) hpSimpan(hpAkun().filter(x => x.credId !== bukti.credId));
+    modal(`${mHead('Absen belum berhasil')}<div class="errbox">${esc(e.message)}</div><div class="btns"><button class="btn ghost" onclick="tutupModal()">Tutup</button>${['LUAR_AREA', 'GPS', 'CHALLENGE'].indexOf(e.kode) >= 0 ? `<button class="btn" onclick="tutupModal();absenHp(${q(credIds)}, ${q(sesiId)}, this)">Coba lagi</button>` : ''}</div>`);
+  }
+  S.sibukAbsen = false;
+  bukaHp(true);
+}
+function gantiSandiForm() {
+  modal(`${mHead('Ganti kata sandi')}<form id="fSandi"><label>Kata sandi lama</label><input name="lama" type="password" required>
+    <label>Kata sandi baru (min. 6)</label><input name="baru" type="password" required minlength="6">
+    <button class="btn block" style="margin-top:14px" id="bSandi">Simpan</button></form>`);
+  $('#fSandi').onsubmit = e => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); sibuk($('#bSandi'), async () => { try { const r = await api('gantiSandi', d); S.token = r.token; simpanLS(); tutupModal(); toast('Berhasil diganti.', 'ok'); } catch (er) { toast(er.message, 'bad'); } }); };
+}
+
+/* =====================================================================
+   PENDIDIK & OPERATOR
+   ===================================================================== */
+async function bukaStaf() {
+  S.view = 'staf'; clearTimers(); GPS.henti();
+  app().innerHTML = topbar(S.info.instansi, '') + `<div class="wrap">${loadingHtml}</div>`;
+  try { S.saya = await api('saya'); } catch (e) { if (e.kode !== 'AUTH') app().innerHTML = topbar(S.info.instansi, '') + `<div class="wrap"><div class="errbox">${esc(e.message)}</div><button class="btn block" onclick="bukaStaf()">Coba lagi</button></div>`; return; }
+  const kls = S.saya.kelas.map(k => k.kelas);
+  if (!S.kelas || kls.indexOf(S.kelas) < 0) S.kelas = kls[0] || null;
+  renderStaf();
+}
+function tabsStaf() {
+  const t = [['pertemuan', 'Pertemuan'], ['rekap', 'Rekap']];
+  if (S.saya.profil.peran === 'pendidik') t.push(['peserta', 'Peserta'], ['kelas', 'Kelas & Lokasi'], ['operator', 'Operator'], ['pengaturan', 'Pengaturan']);
+  t.push(['akun', 'Akun Saya']);
+  return t;
+}
+function renderStaf() {
+  const p = S.saya.profil;
+  app().innerHTML = topbar(S.saya.instansi, `${p.nama} · ${p.peran === 'pendidik' ? 'Pendidik' : 'Operator'}`) +
+    `<div class="tabs">${tabsStaf().map(([k, l]) => `<button class="tab ${S.tab === k ? 'on' : ''}" onclick="pindahTab(${q(k)})">${l}</button>`).join('')}</div><div class="wrap" id="pane"></div>`;
+  tampilTab();
+}
+function pindahTab(k) { S.tab = k; S.sesiId = null; S.edit = false; clearTimers(); renderStaf(); }
+function tampilTab() {
+  clearTimers();
+  const f = { pertemuan: () => (S.sesiId ? tabDetail() : tabPertemuan()), rekap: tabRekap, peserta: tabPeserta, kelas: tabKelas, operator: tabOperator, pengaturan: tabPengaturan, akun: tabAkun }[S.tab];
+  (f || tabPertemuan)();
+}
+function pane() { return $('#pane'); }
+function pilihKelasHtml(fn) {
+  const k = S.saya.kelas;
+  if (!k.length) return '';
+  return `<select onchange="S.kelas=this.value;${fn}()" aria-label="Pilih kelas">${k.map(x => `<option ${x.kelas === S.kelas ? 'selected' : ''}>${esc(x.kelas)}</option>`).join('')}</select>`;
+}
+function belumAdaKelas() {
+  return `<div class="card center"><p><b>Belum ada kelas untuk akun Anda.</b></p><p class="muted small">${S.saya.profil.peran === 'pendidik' ? 'Tambahkan kelas di menu Kelas & Lokasi.' : 'Minta pendidik menambahkan kelas ke akun operator Anda.'}</p></div>`;
+}
+function angkaRekap(r, total) {
+  const h = r.Hadir || 0, t = r.Terlambat || 0, s = r.Sakit || 0, i = r.Izin || 0, a = r.Alpa || 0;
+  const belum = Math.max(0, total - h - t - s - i - a);
+  return { h, t, s, i, a, belum };
+}
+
+/* ---- Pertemuan ---- */
+async function tabPertemuan() {
+  if (!S.kelas) { pane().innerHTML = belumAdaKelas(); return; }
+  pane().innerHTML = pilihKelasHtml('tabPertemuan') + loadingHtml;
+  let d;
+  try { d = await api('dataKelas', { kelas: S.kelas }); } catch (e) { pane().innerHTML = pilihKelasHtml('tabPertemuan') + `<div class="errbox">${esc(e.message)}</div>`; return; }
+  S.dk = d;
+  const total = d.peserta.length;
+  const fpAktif = d.peserta.filter(p => p.sidikJari === 'aktif').length;
+  const list = d.sesi.length ? d.sesi.map(s => {
+    const r = angkaRekap(s.rekap, total);
+    return `<div class="card click" onclick="bukaDetail(${q(s.id)})"><div class="row" style="align-items:flex-start"><div><h3>${esc(s.keterangan || 'Pertemuan')}</h3>
+      <div class="small muted">${esc(fTgl(s.tanggal))} · ${esc(jm(s.mulai))}–${esc(jm(s.selesai))}${s.lokasi ? ' · 📍 ' + esc(s.lokasi.nama) : ' · tanpa batas lokasi'}</div></div><div style="flex:none">${chip(s.state, stLabel(s.state))}</div></div>
+      <div class="small" style="margin-top:8px"><span class="k-H">H ${r.h}</span> · <span class="k-T">T ${r.t}</span> · <span class="k-S">S ${r.s}</span> · <span class="k-I">I ${r.i}</span> · <span class="k-A">A ${r.a}</span> · <span class="muted">belum ${r.belum}</span></div></div>`;
+  }).join('') : '<div class="card center muted">Belum ada sesi. Tekan "Buka Sesi" untuk memulai absensi.</div>';
+  const menunggu = d.peserta.filter(p => p.sidikJari === 'menunggu').length;
+  pane().innerHTML = pilihKelasHtml('tabPertemuan') + `
+    <div class="small muted" style="margin:8px 2px">${total} peserta · ${fpAktif} sidik jari aktif${menunggu ? ` · <b style="color:var(--warn)">${menunggu} menunggu persetujuan</b>` : ''}</div>
+    <div class="btns"><button class="btn" onclick="formSesi()">＋ Buka Sesi</button><button class="btn sec" onclick="tampilQr()">▦ QR & Tautan Kelas</button></div>
+    <div class="btns"><button class="btn sec" onclick="kelolaFpKelas()">👆 Sidik Jari Peserta ${menunggu ? `<span class="badge">${menunggu}</span>` : ''}</button><button class="btn ghost" onclick="formImporMesin()">⇪ Impor Mesin</button></div>
+    <h2>Sesi / pertemuan</h2>${list}`;
+}
+function bukaDetail(id) { S.sesiId = id; S.edit = false; S.editMap = {}; tabDetail(); }
+function kembaliDaftar() { S.sesiId = null; S.edit = false; clearTimers(); tabPertemuan(); }
+async function tabDetail(diam) {
+  if (!diam) { clearTimers(); pane().innerHTML = loadingHtml; }
+  let d;
+  try { d = await api('detailSesi', { sesiId: S.sesiId }); } catch (e) { if (!diam) pane().innerHTML = `<button class="btn ghost sm" onclick="kembaliDaftar()">← Kembali</button><div class="errbox">${esc(e.message)}</div>`; return; }
+  if (S.edit && diam) return;
+  S.ds = d;
+  renderDetail();
+  if (!diam && d.sesi.state === 'berlangsung') every(20000, () => { if (S.tab === 'pertemuan' && S.sesiId === d.sesi.id && !S.edit && !$('#mbg')) tabDetail(true); });
+}
+function renderDetail() {
+  const d = S.ds, s = d.sesi, pend = S.saya.profil.peran === 'pendidik';
+  const hit = {}; d.peserta.forEach(p => { const st = p.absen ? p.absen.status : 'Belum'; hit[st] = (hit[st] || 0) + 1; });
+  const rows = d.peserta.map(p => {
+    const a = p.absen, cur = S.edit ? (S.editMap[p.nis] !== undefined ? S.editMap[p.nis] : (a ? a.status : '')) : null;
+    const kanan = S.edit
+      ? `<select onchange="S.editMap[${q(p.nis)}]=this.value"><option value="">— Kosong —</option>${STATUS.map(x => `<option ${cur === x ? 'selected' : ''}>${x}</option>`).join('')}</select>`
+      : (a ? chip(a.status) : chip(s.state === 'selesai' || s.state === 'ditutup' ? 'Alpa' : 'Belum', s.state === 'selesai' || s.state === 'ditutup' ? 'Alpa*' : 'Belum'));
+    const info = a ? `${a.waktu ? jm(a.waktu) + ' · ' : ''}${a.metode}${a.jarak_m !== '' ? ' · ' + a.jarak_m + ' m' : ''}${a.catatan && a.metode !== 'HP Sidik Jari' ? ' · ' + a.catatan : ''}` : (p.sidikJari === 'aktif' ? 'HP terdaftar' : fpLabel(p.sidikJari));
+    return `<div class="it"><div class="m"><div class="n">${esc(p.nama)}</div><div class="s">${esc(p.nis)} · ${esc(info)}</div></div>${kanan}</div>`;
+  }).join('');
+  pane().innerHTML = `<button class="btn ghost sm" onclick="kembaliDaftar()">← Daftar sesi</button>
+    <div class="card"><div class="row" style="align-items:flex-start"><div><h3>${esc(s.keterangan || 'Pertemuan')} · ${esc(s.kelas)}</h3>
+      <div class="small muted">${esc(fTgl(s.tanggal, true))} · ${esc(jm(s.mulai))}–${esc(jm(s.selesai))} · tepat waktu s.d. ${esc(jm(s.batas_tepat))}</div>
+      <div class="small muted">${s.lokasi ? `📍 ${esc(s.lokasi.nama)} · radius ${s.lokasi.radius} m` : 'Tanpa batas lokasi'}</div></div><div style="flex:none">${chip(s.state, stLabel(s.state))}</div></div>
+      <div class="stat"><div><b class="k-H">${hit.Hadir || 0}</b>Hadir</div><div><b class="k-T">${hit.Terlambat || 0}</b>Telat</div><div><b class="k-S">${hit.Sakit || 0}</b>Sakit</div><div><b class="k-I">${hit.Izin || 0}</b>Izin</div><div><b class="k-A">${hit.Alpa || 0}</b>Alpa</div><div><b>${hit.Belum || 0}</b>Belum</div></div>
+      ${s.state === 'berlangsung' ? '<p class="small muted" style="margin-top:8px">⟳ Daftar diperbarui otomatis tiap 20 detik.</p>' : ''}
+      <div class="btns">
+        ${S.edit ? `<button class="btn" id="bSimpanManual" onclick="simpanManual(this)">Simpan perubahan</button><button class="btn ghost" onclick="S.edit=false;S.editMap={};renderDetail()">Batal</button>`
+        : `<button class="btn sec" onclick="mulaiEdit()">✋ Absen di HP operator</button><button class="btn ghost" onclick="formSesi(${q(s.id)})">Ubah jam</button>
+           <button class="btn ghost" onclick="ubahStatusSesi(${q(s.status === 'ditutup' ? 'buka' : 'tutup')})">${s.status === 'ditutup' ? 'Buka kembali' : 'Tutup sesi'}</button>
+           ${pend ? `<button class="btn bad" onclick="hapusSesi()">Hapus</button>` : ''}`}
+      </div>
+      ${S.edit ? `<p class="small muted">Pilih status peserta (mis. yang hadir di depan Anda tanpa HP, sakit, izin), lalu Simpan.${S.saya.wajibSidikJari ? ' Penyimpanan disahkan dengan <b>sidik jari operator</b>.' : ''}</p>` : ''}
+    </div>
+    <div class="card list">${rows || '<p class="muted center">Belum ada peserta di kelas ini.</p>'}</div>
+    ${s.state === 'selesai' || s.state === 'ditutup' ? '<p class="small muted">* Alpa otomatis: tidak ada catatan sampai sesi berakhir.</p>' : ''}`;
+}
+function mulaiEdit() {
+  S.edit = true; S.editMap = {};
+  renderDetail();
+  if (S.saya.wajibSidikJari) siapkanVerifOperator();
+}
+async function siapkanVerifOperator() {
+  try { await OPSI.muat('op', 'verifikasi'); }
+  catch (e) { if (e.kode === 'NO_FP') modal(`${mHead('Sidik jari operator diperlukan')}<p>Untuk menyimpan absen manual atau impor mesin, daftarkan dulu sidik jari perangkat ini di menu <b>Akun Saya</b>.</p><button class="btn block" onclick="tutupModal();pindahTab('akun')">Ke Akun Saya</button>`); else toast(e.message, 'bad'); }
+}
+async function buktiOperator(btn) {
+  if (!S.saya.wajibSidikJari) return null;
+  const o = OPSI.ambil('op');
+  if (!o) { await sibuk(btn, async () => { await siapkanVerifOperator(); if (OPSI.ambil('op')) toast('Siap. Tekan tombol simpan sekali lagi.'); }, 'Menyiapkan…'); return false; }
+  try { const b = await FP.verifikasi(o); OPSI.hapus('op'); return b; }
+  catch (e) { OPSI.hapus('op'); siapkanVerifOperator(); toast(FP.pesan(e), 'bad'); return false; }
+}
+async function simpanManual(btn) {
+  const items = Object.keys(S.editMap).map(nis => ({ nis, status: S.editMap[nis] })).filter(it => {
+    const p = S.ds.peserta.find(x => x.nis === it.nis); const lama = p && p.absen ? p.absen.status : '';
+    return lama !== it.status;
+  });
+  if (!items.length) { toast('Belum ada perubahan.'); return; }
+  const bukti = await buktiOperator(btn);
+  if (bukti === false) return;
+  await sibuk(btn, async () => {
+    try { const r = await api('simpanManual', { sesiId: S.sesiId, items, bukti }); toast(`${r.disimpan} disimpan${r.dikosongkan ? ', ' + r.dikosongkan + ' dikosongkan' : ''}.`, 'ok'); S.edit = false; S.editMap = {}; tabDetail(); }
+    catch (e) { toast(e.message, 'bad', 5000); if (e.kode === 'CHALLENGE') siapkanVerifOperator(); }
+  }, 'Menyimpan…');
+}
+async function ubahStatusSesi(aksi) {
+  if (aksi === 'tutup' && !(await konfirmasi('Tutup sesi?', 'Peserta tidak bisa lagi absen lewat HP untuk sesi ini. Operator masih bisa menandai manual & impor mesin.', 'Tutup sesi'))) return;
+  try { await api('statusSesi', { sesiId: S.sesiId, aksi }); toast(aksi === 'buka' ? 'Sesi dibuka kembali.' : 'Sesi ditutup.', 'ok'); tabDetail(); } catch (e) { toast(e.message, 'bad'); }
+}
+async function hapusSesi() {
+  if (!(await konfirmasi('Hapus sesi ini?', 'Sesi beserta <b>semua data absennya</b> akan dihapus permanen dan tidak dapat dikembalikan.', 'Hapus permanen'))) return;
+  try { await api('hapusSesi', { sesiId: S.sesiId }); toast('Sesi dihapus.', 'ok'); kembaliDaftar(); } catch (e) { toast(e.message, 'bad'); }
+}
+function formSesi(id) {
+  const k = S.saya.kelas.find(x => x.kelas === S.kelas) || {};
+  const s = id ? (S.ds && S.ds.sesi.id === id ? S.ds.sesi : (S.dk.sesi.find(x => x.id === id))) : null;
+  const v = s || { tanggal: tglSrv(), mulai: k.jam_mulai || '07:30', batas_tepat: k.batas_tepat || '07:45', selesai: k.jam_selesai || '09:00', lokasi_id: k.lokasi_id || '', keterangan: '' };
+  const lok = S.saya.lokasi;
+  modal(`${mHead(id ? 'Ubah sesi' : 'Buka sesi absen · ' + S.kelas)}<form id="fSesi">
+    <label>Keterangan</label><input name="keterangan" value="${esc(v.keterangan)}" placeholder="mis. Pertemuan 5 – Informatika" maxlength="100">
+    <label>Tanggal</label><input name="tanggal" type="date" value="${esc(v.tanggal)}" required>
+    <div class="g3"><div><label>Mulai</label><input name="mulai" type="time" value="${esc(jm(v.mulai))}" required></div><div><label>Tepat waktu s.d.</label><input name="batas_tepat" type="time" value="${esc(jm(v.batas_tepat))}" required></div><div><label>Selesai</label><input name="selesai" type="time" value="${esc(jm(v.selesai))}" required></div></div>
+    ${id ? '' : '<button type="button" class="btn ghost sm" style="margin-top:8px" id="bSekarang">⏱ Mulai sekarang (tepat waktu 15 mnt, selesai 90 mnt)</button>'}
+    <label>Titik lokasi absen</label><select name="lokasi_id"><option value="">Tanpa batas lokasi (mis. kelas daring)</option>${lok.map(l => `<option value="${esc(l.id)}" ${l.id === v.lokasi_id ? 'selected' : ''}>${esc(l.nama)} · radius ${l.radius} m</option>`).join('')}</select>
+    ${lok.length ? '' : '<p class="small muted">Belum ada titik lokasi. Pendidik dapat menambahkannya di menu Kelas & Lokasi.</p>'}
+    <button class="btn block big" style="margin-top:16px" id="bSesi">${id ? 'Simpan' : 'Buka Sesi'}</button></form>`);
+  if (!id) $('#bSekarang').onclick = () => { const f = $('#fSesi'); f.tanggal.value = tglSrv(); f.mulai.value = jamSrv(); f.batas_tepat.value = jamSrv(undefined, 15); f.selesai.value = jamSrv(undefined, 90); if (f.selesai.value < f.mulai.value) f.selesai.value = '23:59'; if (f.batas_tepat.value < f.mulai.value) f.batas_tepat.value = '23:59'; };
+  $('#fSesi').onsubmit = e => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(e.target)); d.kelas = s ? s.kelas : S.kelas; if (id) d.id = id;
+    sibuk($('#bSesi'), async () => {
+      try { const r = await api('simpanSesi', { data: d }); tutupModal(); toast(id ? 'Sesi diperbarui.' : 'Sesi dibuka.', 'ok'); bukaDetail(r.sesi.id); }
+      catch (er) { toast(er.message, 'bad'); }
+    }, 'Menyimpan…');
+  };
+}
+
+/* ---- QR & tautan kelas (ditampilkan di HP operator) ---- */
+function qrSvg(teks) { const qr = qrcode(0, 'M'); qr.addData(teks); qr.make(); return qr.createSvgTag({ cellSize: 8, margin: 2, scalable: true }); }
+function kelasSaya() { return S.saya.kelas.find(x => x.kelas === S.kelas) || {}; }
+async function tampilQr() {
+  const k = kelasSaya(), url = urlKelas(k.kode), pend = S.saya.profil.peran === 'pendidik';
+  modal(`${mHead('QR & tautan kelas · ' + S.kelas)}<div class="qr" id="qrBox">${loadingHtml}</div>
+    <p class="small center" style="word-break:break-all"><a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a></p>
+    <ol class="small" style="padding-left:18px"><li>Peserta memindai QR ini dengan kamera HP (atau membuka tautannya di Chrome/Safari).</li><li>Memilih namanya, lalu mendaftarkan sidik jari HP — cukup sekali.</li><li>Anda menyetujui di menu <b>Sidik Jari Peserta</b>.</li><li>Saat sesi dibuka, peserta cukup menekan <b>Absen dengan Sidik Jari</b>.</li></ol>
+    <div class="btns"><button class="btn" onclick="qrLayarPenuh()">⛶ Tampilkan besar</button><button class="btn sec" onclick="bagikanTautan()">Bagikan</button><button class="btn ghost" onclick="salinTautan()">Salin</button></div>
+    <div class="btns"><button class="btn ghost" onclick="cetakPosterQr([S.kelas])">🖨 Cetak poster QR</button>${pend ? '<button class="btn bad" onclick="gantiTautan()">Ganti tautan</button>' : ''}</div>`);
+  try { await loadScript(QR_URL); if ($('#qrBox')) $('#qrBox').innerHTML = qrSvg(url); }
+  catch (e) { if ($('#qrBox')) $('#qrBox').innerHTML = '<div class="warnbox">QR belum dapat dimuat (periksa internet). Tautan di bawah tetap bisa dibagikan.</div>'; }
+}
+function qrLayarPenuh() {
+  const url = urlKelas(kelasSaya().kode);
+  const el = document.createElement('div'); el.className = 'qrfull'; el.id = 'qrFull';
+  el.innerHTML = `<h2 style="font-size:16px;color:var(--ink)">${esc(S.kelas)} · Pindai untuk daftar / absen</h2>${window.qrcode ? qrSvg(url) : ''}<p class="small muted" style="word-break:break-all">${esc(url)}</p><button class="btn" onclick="this.parentNode.remove()">Tutup</button>`;
+  document.body.appendChild(el);
+}
+async function salinTautan() { try { await navigator.clipboard.writeText(urlKelas(kelasSaya().kode)); toast('Tautan disalin.', 'ok'); } catch (e) { toast('Tidak dapat menyalin otomatis. Tekan lama tautannya untuk menyalin.'); } }
+async function bagikanTautan() {
+  const url = urlKelas(kelasSaya().kode), teks = `Absensi ${S.kelas}: buka tautan ini di Chrome/Safari, pilih nama Anda, lalu daftarkan sidik jari HP.`;
+  if (navigator.share) { try { await navigator.share({ title: 'Absensi ' + S.kelas, text: teks, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  window.open('https://wa.me/?text=' + encodeURIComponent(teks + ' ' + url), '_blank');
+}
+async function gantiTautan() {
+  if (!(await konfirmasi('Ganti tautan kelas?', 'Tautan & QR lama tidak bisa dipakai mendaftar lagi. Sidik jari yang sudah terdaftar tetap berlaku.', 'Ganti tautan'))) return;
+  try { const r = await api('gantiKodeKelas', { kelas: S.kelas }); kelasSaya().kode = r.kode; toast('Tautan baru dibuat.', 'ok'); tampilQr(); } catch (e) { toast(e.message, 'bad'); }
+}
+async function cetakPosterQr(daftar) {
+  try { await loadScript(QR_URL); } catch (e) { toast(e.message, 'bad'); return; }
+  const semua = (S.ad && S.ad.kelas) || S.saya.kelas;
+  $('#cetak').innerHTML = daftar.map(nm => { const k = semua.find(x => x.kelas === nm); if (!k || !k.kode) return ''; const url = urlKelas(k.kode);
+    return `<div class="poster"><p style="margin:0">${esc(S.saya.instansi)}</p><h1>ABSENSI ${esc(nm)}</h1>${qrSvg(url)}<p style="font-size:11px">${esc(url)}</p>
+      <ol><li>Pindai QR dengan kamera HP, buka di Chrome/Safari.</li><li>Pertama kali: pilih nama Anda → daftarkan sidik jari HP.</li><li>Saat pelajaran: tekan <b>Absen dengan Sidik Jari</b> di lokasi.</li></ol></div>`; }).join('');
+  window.print();
+}
+
+/* ---- Persetujuan sidik jari peserta (operator & pendidik) ---- */
+function kelolaFpKelas() {
+  const d = S.dk, menunggu = d.peserta.filter(p => p.sidikJari === 'menunggu');
+  modal(`${mHead('Sidik jari peserta · ' + S.kelas)}
+    <p class="small muted">Setujui bila Anda yakin pendaftar adalah orangnya (mis. mendaftar di depan Anda). Reset bila peserta ganti HP atau namanya didaftarkan orang lain.</p>
+    ${menunggu.length ? `<button class="btn block" onclick="setujuiSemuaKelas(this)">✓ Setujui semua yang menunggu (${menunggu.length})</button>` : ''}
+    <div class="list">${d.peserta.map(p => `<div class="it"><div class="m"><div class="n">${esc(p.nama)}</div><div class="s">${esc(p.nis)}${p.perangkat ? ' · ' + esc(p.perangkat) : ''}${p.didaftar ? ' · ' + esc(p.didaftar.slice(0, 16)) : ''}</div></div>
+      ${p.sidikJari === 'menunggu' ? `<button class="btn sm" onclick="aksiFpKelas('setujui', ${q(p.nis)})">Setujui</button>` : ''}
+      ${p.sidikJari !== 'belum' ? `${p.sidikJari === 'aktif' ? chip('aktif', 'Aktif') : ''}<button class="btn sm ghost" onclick="aksiFpKelas('reset', ${q(p.nis)})">Reset</button>` : chip('belum', 'Belum')}</div>`).join('') || '<p class="muted center">Belum ada peserta.</p>'}</div>`);
+}
+async function aksiFpKelas(aksi, nis) {
+  if (aksi === 'reset' && !(await konfirmasi('Reset sidik jari?', 'Sidik jari terdaftar akan dihapus. Peserta harus mendaftar ulang lewat tautan/QR kelas.', 'Reset'))) { kelolaFpKelas(); return; }
+  try { await api('kelolaSidikJari', { aksi, tipe: 'peserta', pemilik: nis }); toast(aksi === 'setujui' ? 'Disetujui.' : 'Sidik jari direset.', 'ok'); await tabPertemuan(); kelolaFpKelas(); }
+  catch (e) { toast(e.message, 'bad'); }
+}
+async function setujuiSemuaKelas(btn) {
+  await sibuk(btn, async () => { try { const r = await api('kelolaSidikJari', { aksi: 'setujuiSemua', kelas: S.kelas }); toast(`${r.jumlah} sidik jari disetujui.`, 'ok'); await tabPertemuan(); kelolaFpKelas(); } catch (e) { toast(e.message, 'bad'); } });
+}
+
+/* ---- Impor mesin fingerprint ---- */
+function formImporMesin() {
+  modal(`${mHead('Impor data mesin fingerprint · ' + S.kelas)}
+    <ol class="small" style="padding-left:18px;margin:6px 0">
+      <li>Di mesin: Menu → USB / Pen Drive → <i>Download Attendance</i> (unduh log absensi).</li>
+      <li>Pilih file hasil ekspor (<b>.dat / .txt / .csv / .xls / .xlsx</b>).</li>
+      <li>Periksa pratinjau lalu simpan. Pindaian dicocokkan dengan sesi kelas pada tanggal & jamnya.</li></ol>
+    <div class="hint">Nomor ID di mesin harus sama dengan kolom <b>ID mesin</b> peserta (bila kosong, dipakai NIS).</div>
+    <input type="file" id="fileMesin" accept=".dat,.txt,.csv,.tsv,.xls,.xlsx">
+    <div id="pratinjau"></div>`);
+  if (S.saya.wajibSidikJari) siapkanVerifOperator();
+  $('#fileMesin').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    const box = $('#pratinjau'); box.innerHTML = loadingHtml;
+    try {
+      const rows = await bacaFileTabel(f);
+      const hasil = parseMesin(rows);
+      pratinjauMesin(hasil);
+    } catch (er) { box.innerHTML = `<div class="errbox">${esc(er.message)}</div>`; }
+  };
+}
+function pratinjauMesin(scans) {
+  const box = $('#pratinjau'), d = S.dk;
+  if (!scans.length) { box.innerHTML = '<div class="errbox">Tidak ditemukan baris berisi ID dan tanggal-jam. Pastikan file adalah log absensi dari mesin.</div>'; return; }
+  const np = x => String(x || '').replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+  const pinMap = {}; d.peserta.forEach(p => { pinMap[np(p.pin_mesin || p.nis)] = p; });
+  const cocok = [], asing = new Set(), perSesi = {};
+  let luar = 0;
+  scans.forEach(sc => {
+    const p = pinMap[np(sc.pin)];
+    if (!p) { asing.add(np(sc.pin)); return; }
+    const [tg, jmS] = sc.waktu.split(' ');
+    const t = toSec(jmS);
+    const ss = d.sesi.filter(s => s.tanggal === tg && t >= toSec(s.mulai) - 3600 && t <= toSec(s.selesai) + 59);
+    if (!ss.length) { luar++; return; }
+    cocok.push(sc);
+    ss.forEach(s => { (perSesi[s.id] = perSesi[s.id] || new Set()).add(p.nis); });
+  });
+  S.scanSiap = cocok;
+  const daftar = Object.keys(perSesi).map(id => { const s = d.sesi.find(x => x.id === id); return `<div class="it"><div class="m"><div class="n">${esc(s.keterangan || 'Pertemuan')}</div><div class="s">${esc(fTgl(s.tanggal))} · ${esc(jm(s.mulai))}–${esc(jm(s.selesai))}</div></div><b>${perSesi[id].size} peserta</b></div>`; }).join('');
+  box.innerHTML = `<div class="card" style="margin:12px 0 0">
+    <div class="small">${scans.length} pindaian terbaca · <b>${cocok.length}</b> cocok dengan sesi · ${luar} di luar jadwal sesi · ${asing.size} ID tidak dikenal</div>
+    ${asing.size ? `<div class="small muted" style="margin-top:6px">ID tak dikenal: ${[...asing].slice(0, 40).map(x => `<span class="pill">${esc(x)}</span>`).join('')}${asing.size > 40 ? '…' : ''}</div>` : ''}
+    ${daftar ? `<div class="list" style="margin-top:8px">${daftar}</div>` : '<div class="warnbox">Tidak ada pindaian yang jatuh pada jadwal sesi kelas ini. Buka sesi untuk tanggal tersebut terlebih dahulu.</div>'}
+    </div>${cocok.length ? `<button class="btn block big" style="margin-top:12px" id="bImporMesin" onclick="simpanImporMesin(this)">Simpan ke absensi</button>` : ''}
+    ${S.saya.wajibSidikJari && cocok.length ? '<p class="small muted center">Anda akan diminta verifikasi sidik jari operator.</p>' : ''}`;
+}
+async function simpanImporMesin(btn) {
+  const bukti = await buktiOperator(btn);
+  if (bukti === false) return;
+  await sibuk(btn, async () => {
+    try {
+      const r = await api('imporMesin', { kelas: S.kelas, scans: S.scanSiap, bukti });
+      modal(`${mHead('Impor selesai')}<div class="okbox"><b>${r.dicatat}</b> kehadiran dicatat dari mesin.</div>
+        <p class="small muted">${r.sudahAda} sudah tercatat sebelumnya (tidak diubah).</p>
+        ${r.perSesi.map(x => `<div class="small">• ${esc(x.keterangan || 'Pertemuan')} ${esc(fTgl(x.tanggal))}: ${x.jumlah} peserta</div>`).join('')}
+        <button class="btn block" style="margin-top:14px" onclick="tutupModal();tampilTab()">Selesai</button>`);
+    } catch (e) { toast(e.message, 'bad', 5000); if (e.kode === 'CHALLENGE') siapkanVerifOperator(); }
+  }, 'Menyimpan…');
+}
+function toSec(h) { const m = /^(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(String(h || '')); return m ? m[1] * 3600 + m[2] * 60 + (+(m[3] || 0)) : NaN; }
+
+/* ---- Membaca file tabel (txt/dat/csv/xlsx) ---- */
+async function bacaFileTabel(file) {
+  const nama = file.name.toLowerCase();
+  if (/\.(xlsx|xls|ods)$/.test(nama)) {
+    await loadScript(XLSX_URL);
+    const wb = XLSX.read(new Uint8Array(await file.arrayBuffer()), { type: 'array' });
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    if (!ws || !ws['!ref']) return [];
+    const R = XLSX.utils.decode_range(ws['!ref']), rows = [];
+    for (let r = R.s.r; r <= R.e.r; r++) {
+      const row = [];
+      for (let c = R.s.c; c <= R.e.c; c++) {
+        const cell = ws[XLSX.utils.encode_cell({ r, c })];
+        let v = '';
+        if (cell) {
+          if (cell.t === 'n' && cell.z && XLSX.SSF.is_date(cell.z)) {
+            const p = XLSX.SSF.parse_date_code(cell.v), jam = `${pad(p.H)}:${pad(p.M)}:${pad(Math.floor(p.S))}`, tg = `${p.y}-${pad(p.m)}-${pad(p.d)}`;
+            v = cell.v < 1 ? jam : (Number.isInteger(cell.v) && !/h/i.test(cell.z) ? tg : `${tg} ${jam}`);
+          } else v = cell.w != null ? cell.w : String(cell.v);
+        }
+        row.push(String(v).trim());
+      }
+      rows.push(row);
+    }
+    return rows;
+  }
+  const buf = new Uint8Array(await file.arrayBuffer());
+  let teks;
+  if (buf[0] === 0xff && buf[1] === 0xfe) teks = new TextDecoder('utf-16le').decode(buf);
+  else if (buf[0] === 0xfe && buf[1] === 0xff) teks = new TextDecoder('utf-16be').decode(buf);
+  else { try { teks = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { teks = new TextDecoder('windows-1252').decode(buf); } }
+  return pecahTabel(teks.replace(/^\ufeff/, ''));
+}
+function pecahTabel(teks) {
+  const baris = teks.split(/\r\n|\n|\r/).filter(l => l.trim());
+  const contoh = baris.slice(0, 30).join('\n');
+  const hit = d => contoh.split(d).length - 1;
+  const best = ['\t', ';', ','].map(d => [d, hit(d)]).sort((a, b) => b[1] - a[1])[0];
+  if (!best[1]) return baris.map(l => l.trim().split(/\s{2,}/));
+  return baris.map(l => pecahCsv(l, best[0]).map(c => c.trim()));
+}
+function pecahCsv(line, d) {
+  const out = []; let cur = '', qt = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (qt) { if (ch === '"') { if (line[i + 1] === '"') { cur += '"'; i++; } else qt = false; } else cur += ch; }
+    else if (ch === '"') qt = true; else if (ch === d) { out.push(cur); cur = ''; } else cur += ch;
+  }
+  out.push(cur); return out;
+}
+const normHdr = h => String(h || '').toLowerCase().replace(/[^a-z]/g, '');
+const HDR_PIN = ['pin', 'enno', 'enrollno', 'enrollnumber', 'userid', 'id', 'noid', 'idno', 'idpegawai', 'acno', 'noabsen', 'badgenumber', 'nik', 'nis', 'nisn', 'idpengguna', 'nomorid', 'personid', 'employeeid', 'empno', 'noinduk', 'idkaryawan', 'idmesin', 'nopegawai', 'userno'];
+function parseWaktu(s) {
+  s = String(s || '').trim(); if (!s) return null;
+  let y, mo, d, m = /(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/.exec(s);
+  if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+  else {
+    m = /(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/.exec(s); if (!m) return null;
+    const a = +m[1], b = +m[2]; y = +m[3]; if (y < 100) y += 2000;
+    if (a > 12) { d = a; mo = b; } else if (b > 12) { mo = a; d = b; } else { d = a; mo = b; }
+  }
+  const sisa = s.slice(0, m.index) + ' ' + s.slice(m.index + m[0].length);
+  const t = /(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(sisa);
+  if (!t) return null;
+  let h = +t[1];
+  const ap = /\b(am|pm)\b/i.exec(sisa);
+  if (ap) { const pm = ap[1].toLowerCase() === 'pm'; if (pm && h < 12) h += 12; if (!pm && h === 12) h = 0; }
+  if (mo < 1 || mo > 12 || d < 1 || d > 31 || h > 23 || +t[2] > 59) return null;
+  return `${y}-${pad(mo)}-${pad(d)} ${pad(h)}:${t[2]}:${pad(t[3] || 0)}`;
+}
+function parseMesin(rows) {
+  let hdr = -1, pinCol = -1, dtCols = [];
+  for (let i = 0; i < Math.min(rows.length, 10); i++) {
+    const h = rows[i].map(normHdr);
+    const p = h.findIndex(x => HDR_PIN.indexOf(x) >= 0);
+    const dc = h.map((x, j) => (/date|tanggal|tgl|time|waktu|jam|check|scan/.test(x) ? j : -1)).filter(j => j >= 0 && j !== p);
+    if (p >= 0 && dc.length) { hdr = i; pinCol = p; dtCols = dc; break; }
+  }
+  const out = [];
+  rows.forEach((r, i) => {
+    if (i <= hdr) return;
+    let pin, w;
+    if (hdr >= 0) { pin = r[pinCol]; w = parseWaktu(dtCols.map(j => r[j] || '').join(' ')); }
+    else { w = parseWaktu(r.join(' ')); pin = r.find(c => /^\d{1,12}$/.test(String(c).trim())); }
+    pin = String(pin || '').replace(/\D/g, '');
+    if (pin && w) out.push({ pin, waktu: w });
+  });
+  return out;
+}
+
+/* ---- Rekap ---- */
+async function tabRekap() {
+  if (!S.kelas) { pane().innerHTML = belumAdaKelas(); return; }
+  const hari = tglSrv();
+  S.rkDari = S.rkDari || hari.slice(0, 8) + '01'; S.rkSampai = S.rkSampai || hari;
+  pane().innerHTML = `${pilihKelasHtml('tabRekap')}
+    <div class="row" style="margin-top:8px"><div><label>Dari</label><input type="date" id="rkDari" value="${esc(S.rkDari)}"></div><div><label>Sampai</label><input type="date" id="rkSampai" value="${esc(S.rkSampai)}"></div></div>
+    <div class="btns"><button class="btn" id="bRekap" onclick="muatRekap(this)">Tampilkan</button></div><div id="rkIsi"></div>`;
+  muatRekap($('#bRekap'));
+}
+async function muatRekap(btn) {
+  S.rkDari = $('#rkDari').value; S.rkSampai = $('#rkSampai').value;
+  await sibuk(btn, async () => {
+    try { S.rk = await api('rekap', { kelas: S.kelas, dari: S.rkDari, sampai: S.rkSampai }); renderRekap(); }
+    catch (e) { $('#rkIsi').innerHTML = `<div class="errbox">${esc(e.message)}</div>`; }
+  }, 'Memuat…');
+}
+function renderRekap() {
+  const r = S.rk;
+  if (!r.sesi.length) { $('#rkIsi').innerHTML = '<div class="card center muted">Tidak ada sesi pada rentang tanggal ini.</div>'; return; }
+  $('#rkIsi').innerHTML = `<div class="btns"><button class="btn sec" onclick="unduhRekap(this)">⬇ Unduh Excel</button><button class="btn ghost" onclick="cetakRekap()">🖨 Cetak / PDF</button></div>
+    <div class="card scroll" style="padding:8px">${tabelRekap(r)}</div>
+    <p class="small muted">H hadir · T terlambat · S sakit · I izin · A alpa · – belum/berlangsung. Persentase = (H+T) dibagi sesi yang sudah berjalan.</p>`;
+}
+function tabelRekap(r) {
+  return `<table class="rk"><thead><tr><th>No</th><th class="nm">Nama</th>${r.sesi.map((s, i) => `<th title="${esc(s.keterangan)}">${i + 1}<br><span style="font-weight:400">${esc(s.tanggal.slice(8, 10) + '/' + s.tanggal.slice(5, 7))}</span></th>`).join('')}<th>H</th><th>T</th><th>S</th><th>I</th><th>A</th><th>%</th></tr></thead>
+    <tbody>${r.peserta.map((p, i) => `<tr><td>${i + 1}</td><td class="nm">${esc(p.nama)}</td>${p.kode.map(k => `<td class="k-${esc(k)}">${esc(k)}</td>`).join('')}<td>${p.total.H}</td><td>${p.total.T}</td><td>${p.total.S}</td><td>${p.total.I}</td><td>${p.total.A}</td><td>${p.persen == null ? '–' : p.persen}</td></tr>`).join('')}</tbody></table>`;
+}
+function judulPeriode(r) { return `${fTgl(r.dari, true).replace(/^\w+, /, '')} – ${fTgl(r.sampai, true).replace(/^\w+, /, '')}`; }
+async function unduhRekap(btn) {
+  const r = S.rk;
+  const aoa = [[r.instansi], ['Rekap Kehadiran Kelas ' + r.kelas], ['Periode: ' + judulPeriode(r)], [],
+    ['No', 'NIS', 'Nama'].concat(r.sesi.map((s, i) => `${i + 1} (${s.tanggal})`)).concat(['H', 'T', 'S', 'I', 'A', '% Hadir'])];
+  r.peserta.forEach((p, i) => aoa.push([i + 1, p.nis, p.nama].concat(p.kode).concat([p.total.H, p.total.T, p.total.S, p.total.I, p.total.A, p.persen == null ? '' : p.persen])));
+  aoa.push([]); aoa.push(['Keterangan sesi:']); r.sesi.forEach((s, i) => aoa.push([i + 1, s.tanggal + ' ' + s.mulai, s.keterangan || 'Pertemuan']));
+  aoa.push([]); aoa.push(['', '', 'Pendidik,']); aoa.push([]); aoa.push(['', '', r.pendidik || '']);
+  const nama = `Rekap ${r.kelas} ${r.dari} sd ${r.sampai}`.replace(/[^\w\s.-]/g, ' ');
+  await sibuk(btn, async () => {
+    try {
+      await loadScript(XLSX_URL);
+      const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = [{ wch: 4 }, { wch: 12 }, { wch: 30 }];
+      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Rekap'); XLSX.writeFile(wb, nama + '.xlsx');
+    } catch (e) {
+      const csv = '\ufeff' + aoa.map(row => row.map(c => `"${String(c == null ? '' : c).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = nama + '.csv'; a.click();
+    }
+  }, 'Menyiapkan…');
+}
+function cetakRekap() {
+  const r = S.rk;
+  $('#cetak').innerHTML = `<h3 style="text-align:center;margin:0">${esc(r.instansi)}</h3><h4 style="text-align:center;margin:4px 0">REKAP KEHADIRAN KELAS ${esc(r.kelas)}</h4><p style="text-align:center;margin:0 0 10px">Periode ${esc(judulPeriode(r))}</p>
+    ${tabelRekap(r)}<p style="font-size:10px">Keterangan: H hadir, T terlambat, S sakit, I izin, A alpa. ${r.sesi.map((s, i) => `${i + 1}=${esc(s.tanggal)} ${esc(s.keterangan || '')}`).join('; ')}</p>
+    <div style="width:260px;margin-left:auto;margin-top:18px;text-align:center;font-size:12px">${esc(fTgl(tglSrv(), true).replace(/^\w+, /, ''))}<br>Pendidik,<br><br><br><br><b><u>${esc(r.pendidik || '....................................')}</u></b></div>`;
+  window.print();
+}
+
+/* ---- Akun Saya ---- */
+async function tabAkun() {
+  const p = S.saya.profil;
+  pane().innerHTML = `<div class="card"><h3>${esc(p.nama)}</h3><p class="muted small">@${esc(p.username)} · ${p.peran === 'pendidik' ? 'Pendidik (pengelola)' : 'Operator kelas'}</p>
+    ${p.peran === 'operator' ? `<p class="small">Kelas: ${S.saya.kelas.map(k => `<span class="pill">${esc(k.kelas)}</span>`).join('') || '<i>belum ada</i>'}</p>` : ''}</div>
+    <h2>Sidik jari saya</h2><div class="card"><p class="small">${p.sidikJari ? `<b>${p.sidikJari}</b> perangkat terdaftar.` : 'Belum ada perangkat terdaftar.'} ${S.saya.wajibSidikJari ? 'Sidik jari dipakai untuk mengesahkan absen manual & impor mesin.' : ''}</p>
+      <div id="fpOpWarn"></div><button class="btn block" id="bFpOp" onclick="daftarFpOperator(this)">${SVG_FP.replace('width="40" height="40"', 'width="22" height="22"')} Daftarkan sidik jari perangkat ini</button></div>
+    <h2>Keamanan</h2><div class="card"><div class="btns"><button class="btn ghost" onclick="gantiSandiForm()">Ganti kata sandi</button><button class="btn bad" onclick="keluar()">Keluar</button></div></div>
+    <p class="small muted center">Versi ${esc(S.info.versi || '')}</p>`;
+  FP.tersedia().then(ok => { if (!ok && $('#fpOpWarn')) $('#fpOpWarn').innerHTML = '<div class="warnbox">Perangkat ini belum memiliki sidik jari / Windows Hello / kunci layar aktif.</div>'; });
+  OPSI.muat('daftarOp', 'daftar').catch(() => {});
+}
+async function daftarFpOperator(btn) {
+  const o = OPSI.ambil('daftarOp');
+  if (!o) { await sibuk(btn, async () => { try { await OPSI.muat('daftarOp', 'daftar'); toast('Siap. Tekan tombol sekali lagi.'); } catch (e) { toast(e.message, 'bad'); } }, 'Menyiapkan…'); return; }
+  let data;
+  try { data = await FP.daftar(o); } catch (e) { OPSI.hapus('daftarOp'); OPSI.muat('daftarOp', 'daftar').catch(() => {}); toast(FP.pesan(e), 'bad', 5000); return; }
+  OPSI.hapus('daftarOp');
+  await sibuk(btn, async () => {
+    try { await api('daftarSidikJari', data); toast('Sidik jari perangkat ini terdaftar.', 'ok'); S.saya = await api('saya'); tabAkun(); }
+    catch (e) { toast(e.message, 'bad', 5000); OPSI.muat('daftarOp', 'daftar').catch(() => {}); }
+  }, 'Menyimpan…');
+}
+
+/* =====================================================================
+   PENDIDIK: DATA MASTER
+   ===================================================================== */
+async function muatAdmin() { S.ad = await api('dataAdmin'); return S.ad; }
+async function denganAdmin(render) {
+  pane().innerHTML = loadingHtml;
+  try { await muatAdmin(); render(); } catch (e) { pane().innerHTML = `<div class="errbox">${esc(e.message)}</div>`; }
+}
+async function segarkan(render) { await muatAdmin(); S.saya = await api('saya'); render(); }
+
+/* ---- Peserta ---- */
+function tabPeserta() { denganAdmin(renderPesertaAdmin); }
+function renderPesertaAdmin() {
+  const ad = S.ad, fk = S.filterKelas;
+  const menunggu = ad.peserta.filter(p => p.sidikJari === 'menunggu' && (!fk || p.kelas === fk)).length;
+  pane().innerHTML = `<div class="row"><select onchange="S.filterKelas=this.value;renderPesertaAdmin()"><option value="">Semua kelas</option>${ad.kelas.map(k => `<option ${k.kelas === fk ? 'selected' : ''}>${esc(k.kelas)}</option>`).join('')}</select>
+    <input type="search" placeholder="Cari nama / NIS" value="${esc(S.cari)}" oninput="S.cari=this.value;daftarPesertaAdmin()"></div>
+    <div class="btns"><button class="btn" onclick="formPeserta()">＋ Tambah</button><button class="btn sec" onclick="formImporPeserta()">⇪ Impor Excel/CSV</button><button class="btn ghost" onclick="cetakPosterQr(S.filterKelas ? [S.filterKelas] : S.ad.kelas.map(k => k.kelas))">🖨 Poster QR kelas</button>
+    ${menunggu ? `<button class="btn sec" onclick="setujuiSemua(this)">✓ Setujui ${menunggu} sidik jari</button>` : ''}</div><div id="psList"></div>`;
+  daftarPesertaAdmin();
+}
+function daftarPesertaAdmin() {
+  const fk = S.filterKelas, cari = S.cari.toLowerCase();
+  const list = S.ad.peserta.filter(p => (!fk || p.kelas === fk) && (!cari || (p.nama + ' ' + p.nis).toLowerCase().includes(cari)));
+  $('#psList').innerHTML = `<p class="small muted" style="margin:10px 2px 0">${list.length} peserta ditampilkan</p>
+    <div class="card list">${list.map(p => `<div class="it click" onclick="detailPeserta(${q(p.nis)})"><div class="m"><div class="n">${esc(p.nama)}</div><div class="s">${esc(p.nis)} · ${esc(p.kelas)}${p.pin_mesin ? ' · ID mesin ' + esc(p.pin_mesin) : ''}</div></div>${chip(p.sidikJari, p.sidikJari === 'aktif' ? 'Aktif' : p.sidikJari === 'menunggu' ? 'Menunggu' : 'Belum')}</div>`).join('') || '<p class="muted center">Belum ada peserta.</p>'}</div>`;
+}
+function detailPeserta(nis) {
+  const p = S.ad.peserta.find(x => x.nis === nis);
+  modal(`${mHead(p.nama)}<p class="small muted">${esc(p.nis)} · ${esc(p.kelas)}${p.pin_mesin ? ' · ID mesin ' + esc(p.pin_mesin) : ''}</p>
+    <p class="small">Sidik jari: ${chip(p.sidikJari, fpLabel(p.sidikJari))}${p.perangkat ? `<br><span class="muted">${esc(p.perangkat)} · ${esc(p.didaftar)}</span>` : ''}</p>
+    <div class="btns">${p.sidikJari === 'menunggu' ? `<button class="btn" onclick="aksiFp('setujui','peserta',${q(nis)})">✓ Setujui sidik jari</button>` : ''}
+    ${p.sidikJari !== 'belum' ? `<button class="btn sec" onclick="aksiFp('reset','peserta',${q(nis)})">Reset sidik jari (ganti HP)</button>` : ''}
+    <button class="btn ghost" onclick="formPeserta(${q(nis)})">Ubah data</button><button class="btn bad" onclick="hapusPeserta(${q(nis)})">Hapus</button></div>`);
+}
+async function aksiFp(aksi, tipe, pemilik) {
+  if (aksi === 'reset' && !(await konfirmasi('Reset sidik jari?', 'Sidik jari terdaftar akan dihapus. Pemilik harus mendaftar ulang dari HP/perangkat barunya.', 'Reset'))) return;
+  try { await api('kelolaSidikJari', { aksi, tipe, pemilik }); tutupModal(); toast(aksi === 'setujui' ? 'Disetujui.' : 'Sidik jari direset.', 'ok'); await segarkan(tipe === 'peserta' ? renderPesertaAdmin : renderOperator); }
+  catch (e) { toast(e.message, 'bad'); }
+}
+async function setujuiSemua(btn) {
+  await sibuk(btn, async () => { try { const r = await api('kelolaSidikJari', { aksi: 'setujuiSemua', kelas: S.filterKelas }); toast(`${r.jumlah} sidik jari disetujui.`, 'ok'); await segarkan(renderPesertaAdmin); } catch (e) { toast(e.message, 'bad'); } });
+}
+async function hapusPeserta(nis) {
+  const p = S.ad.peserta.find(x => x.nis === nis);
+  if (!(await konfirmasi('Hapus peserta?', `<b>${esc(p.nama)}</b> akan dihapus dari daftar beserta sidik jarinya. Riwayat absensi lama tetap tersimpan di sheet.`, 'Hapus'))) return;
+  try { await api('hapusPeserta', { nis }); toast('Peserta dihapus.', 'ok'); await segarkan(renderPesertaAdmin); } catch (e) { toast(e.message, 'bad'); }
+}
+function formPeserta(nis) {
+  const p = nis ? S.ad.peserta.find(x => x.nis === nis) : { nis: '', nama: '', kelas: S.filterKelas || (S.ad.kelas[0] || {}).kelas || '', pin_mesin: '' };
+  if (!S.ad.kelas.length) { toast('Tambahkan kelas terlebih dahulu (menu Kelas & Lokasi).', 'bad'); return; }
+  modal(`${mHead(nis ? 'Ubah peserta' : 'Tambah peserta')}<form id="fPs">
+    <label>NIS</label><input name="nis" value="${esc(p.nis)}" ${nis ? 'readonly' : 'required'} autocapitalize="none">
+    <label>Nama lengkap</label><input name="nama" value="${esc(p.nama)}" required>
+    <label>Kelas</label><select name="kelas">${S.ad.kelas.map(k => `<option ${k.kelas === p.kelas ? 'selected' : ''}>${esc(k.kelas)}</option>`).join('')}</select>
+    <label>ID di mesin fingerprint (opsional)</label><input name="pin_mesin" value="${esc(p.pin_mesin)}" inputmode="numeric" placeholder="kosong = memakai NIS">
+    <button class="btn block big" style="margin-top:16px" id="bPs">Simpan</button></form>`);
+  $('#fPs').onsubmit = e => {
+    e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); d.baru = !nis;
+    sibuk($('#bPs'), async () => { try { const r = await api('simpanPeserta', { data: d }); tutupModal(); toast(nis ? 'Data disimpan.' : 'Peserta ditambahkan.', 'ok'); await segarkan(renderPesertaAdmin); } catch (er) { toast(er.message, 'bad'); } });
+  };
+}
+function formImporPeserta() {
+  modal(`${mHead('Impor peserta dari Excel / CSV')}
+    <p class="small">Kolom yang dikenali: <b>NIS</b>, <b>Nama</b>, <b>Kelas</b>, dan opsional <b>ID Mesin</b>. Baris pertama boleh berupa judul kolom. Kelas baru dibuat otomatis.</p>
+    <label>Kelas bila file tidak punya kolom kelas</label><select id="impKelas">${S.ad.kelas.map(k => `<option ${k.kelas === S.filterKelas ? 'selected' : ''}>${esc(k.kelas)}</option>`).join('')}</select>
+    <input type="file" id="filePs" accept=".csv,.txt,.xls,.xlsx" style="margin-top:10px"><div id="prevPs"></div>`);
+  $('#filePs').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    const box = $('#prevPs'); box.innerHTML = loadingHtml;
+    try {
+      const rows = parsePeserta(await bacaFileTabel(f), $('#impKelas').value);
+      if (!rows.length) { box.innerHTML = '<div class="errbox">Tidak ada baris peserta yang valid (perlu NIS dan Nama).</div>'; return; }
+      S.impPs = rows;
+      box.innerHTML = `<div class="card list" style="max-height:240px;overflow:auto">${rows.slice(0, 50).map(r => `<div class="it"><div class="m"><div class="n">${esc(r.nama)}</div><div class="s">${esc(r.nis)} · ${esc(r.kelas)}${r.pin_mesin ? ' · ID ' + esc(r.pin_mesin) : ''}</div></div></div>`).join('')}${rows.length > 50 ? `<p class="small muted center">…dan ${rows.length - 50} lainnya</p>` : ''}</div>
+        <button class="btn block big" id="bImpPs">Impor ${rows.length} peserta</button>`;
+      $('#bImpPs').onclick = ev => sibuk(ev.currentTarget, async () => { try { const r = await api('imporPeserta', { rows: S.impPs }); tutupModal(); toast(`${r.baru} baru, ${r.diperbarui} diperbarui${r.dilewati ? ', ' + r.dilewati + ' dilewati' : ''}.`, 'ok', 6000); await segarkan(renderPesertaAdmin); } catch (er) { toast(er.message, 'bad'); } }, 'Mengimpor…');
+    } catch (er) { box.innerHTML = `<div class="errbox">${esc(er.message)}</div>`; }
+  };
+}
+function parsePeserta(rows, kelasDefault) {
+  const NIS = ['nis', 'nisn', 'nim', 'noinduk', 'nomorinduk', 'nipd', 'nik'], NAMA = ['nama', 'namalengkap', 'namasiswa', 'namapeserta', 'namamahasiswa', 'name', 'namapesertadidik'], KLS = ['kelas', 'rombel', 'rombonganbelajar', 'class', 'kls'], PIN = ['idmesin', 'pinmesin', 'pin', 'idfinger', 'idfingerprint', 'nomesin', 'nofinger'];
+  let hdr = -1, c = {};
+  for (let i = 0; i < Math.min(rows.length, 10); i++) {
+    const h = rows[i].map(normHdr);
+    const f = list => h.findIndex(x => list.indexOf(x) >= 0);
+    if (f(NIS) >= 0 && f(NAMA) >= 0) { hdr = i; c = { nis: f(NIS), nama: f(NAMA), kelas: f(KLS), pin: f(PIN) }; break; }
+  }
+  if (hdr < 0) c = { nis: 0, nama: 1, kelas: 2, pin: 3 };
+  const out = [];
+  rows.forEach((r, i) => {
+    if (i <= hdr) return;
+    const nis = String(r[c.nis] || '').trim().replace(/\s+/g, ''), nama = String(r[c.nama] || '').trim();
+    if (!nis || !nama || !/^[A-Za-z0-9._-]{1,30}$/.test(nis)) return;
+    out.push({ nis, nama, kelas: (c.kelas >= 0 && String(r[c.kelas] || '').trim()) || kelasDefault, pin_mesin: c.pin >= 0 ? String(r[c.pin] || '').replace(/\D/g, '') : '' });
+  });
+  return out;
+}
+/* ---- Kelas & Lokasi ---- */
+function tabKelas() { denganAdmin(renderKelasAdmin); }
+function renderKelasAdmin() {
+  const ad = S.ad, lm = {}; ad.lokasi.forEach(l => { lm[l.id] = l; });
+  const jml = {}; ad.peserta.forEach(p => { jml[p.kelas] = (jml[p.kelas] || 0) + 1; });
+  pane().innerHTML = `<h2>Titik lokasi absen</h2>
+    <div class="card list">${ad.lokasi.map(l => `<div class="it click" onclick="formLokasi(${q(l.id)})"><div class="m"><div class="n">📍 ${esc(l.nama)}</div><div class="s">${l.lat.toFixed(6)}, ${l.lng.toFixed(6)} · radius ${l.radius} m</div></div><span class="muted">›</span></div>`).join('') || '<p class="muted center">Belum ada titik lokasi.</p>'}</div>
+    <button class="btn block sec" onclick="formLokasi()">＋ Tambah titik lokasi</button>
+    <h2>Kelas</h2>
+    <div class="card list">${ad.kelas.map(k => `<div class="it click" onclick="formKelas(${q(k.kelas)})"><div class="m"><div class="n">${esc(k.kelas)}</div><div class="s">${jml[k.kelas] || 0} peserta · ${k.lokasi_id && lm[k.lokasi_id] ? '📍 ' + esc(lm[k.lokasi_id].nama) : 'tanpa lokasi bawaan'} · ${esc(k.jam_mulai)}–${esc(k.jam_selesai)}</div></div><span class="muted">›</span></div>`).join('') || '<p class="muted center">Belum ada kelas.</p>'}</div>
+    <button class="btn block sec" onclick="formKelas()">＋ Tambah kelas</button>`;
+}
+function formLokasi(id) {
+  const l = id ? S.ad.lokasi.find(x => x.id === id) : { nama: '', lat: '', lng: '', radius: USULAN.radius };
+  modal(`${mHead(id ? 'Ubah titik lokasi' : 'Tambah titik lokasi')}<form id="fLok">
+    <label>Nama lokasi</label><input name="nama" value="${esc(l.nama)}" required placeholder="mis. Gedung A UGKMB / Lab Komputer">
+    <button type="button" class="btn sec block" style="margin-top:10px" id="bLokSini">📍 Pakai lokasi saya sekarang</button>
+    <div class="row"><div><label>Lintang (lat)</label><input name="lat" value="${l.lat === '' ? '' : Number(l.lat).toFixed(6)}" required inputmode="decimal"></div><div><label>Bujur (lng)</label><input name="lng" value="${l.lng === '' ? '' : Number(l.lng).toFixed(6)}" required inputmode="decimal"></div></div>
+    <label>Atau tempel tautan Google Maps / koordinat</label><input id="tautanMaps" placeholder="https://maps.google.com/…@-1.69,103.27…  atau  -1.69, 103.27">
+    <label>Radius absen (meter)</label><input name="radius" type="number" min="10" max="5000" value="${esc(l.radius)}" required>
+    <div id="peta" hidden></div><p class="small muted" id="petaInfo"></p>
+    <div class="btns"><button class="btn big" id="bLok">Simpan</button>${id ? `<button type="button" class="btn bad" id="bHapusLok">Hapus</button>` : ''}</div></form>`);
+  const f = $('#fLok');
+  const setKoord = (lat, lng) => { f.lat.value = Number(lat).toFixed(6); f.lng.value = Number(lng).toFixed(6); petaSegarkan(); };
+  $('#bLokSini').onclick = e => sibuk(e.currentTarget, async () => { try { const p = await GPS.sekali(); setKoord(p.lat, p.lng); toast(`Lokasi didapat (akurasi ±${Math.round(p.akurasi)} m).`, 'ok'); } catch (er) { toast(er.message, 'bad'); } }, 'Mencari…');
+  $('#tautanMaps').oninput = e => { const k = koordDariTeks(e.target.value); if (k) setKoord(k[0], k[1]); };
+  f.lat.oninput = f.lng.oninput = f.radius.oninput = () => petaSegarkan();
+  if (id) $('#bHapusLok').onclick = async () => { if (!(await konfirmasi('Hapus lokasi?', esc(l.nama) + ' akan dihapus.', 'Hapus'))) return; try { await api('hapusLokasi', { id }); toast('Lokasi dihapus.', 'ok'); await segarkan(renderKelasAdmin); } catch (er) { toast(er.message, 'bad'); } };
+  f.onsubmit = e => { e.preventDefault(); const d = Object.fromEntries(new FormData(f)); if (id) d.id = id; sibuk($('#bLok'), async () => { try { await api('simpanLokasi', { data: d }); tutupModal(); toast('Lokasi disimpan.', 'ok'); await segarkan(renderKelasAdmin); } catch (er) { toast(er.message, 'bad'); } }); };
+  pasangPeta(f, setKoord);
+}
+function koordDariTeks(t) {
+  t = decodeURIComponent(String(t || ''));
+  const pola = [/@(-?\d+\.\d+),(-?\d+\.\d+)/, /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/, /[?&](?:q|query|ll|destination)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/, /^\s*(-?\d+\.\d+)\s*[, ]\s*(-?\d+\.\d+)\s*$/];
+  for (const p of pola) { const m = p.exec(t); if (m && Math.abs(+m[1]) <= 90 && Math.abs(+m[2]) <= 180) return [+m[1], +m[2]]; }
+  return null;
+}
+async function pasangPeta(f, setKoord) {
+  try { loadCss(LEAF_CSS); await loadScript(LEAF_JS); } catch (e) { return; }
+  const el = $('#peta'); if (!el || !window.L) return;
+  el.hidden = false;
+  const lat = Number(f.lat.value) || -1.7, lng = Number(f.lng.value) || 103.25, ada = f.lat.value !== '';
+  if (!$('#mbg') || !document.body.contains(el)) return;
+  const map = L.map(el, { zoomAnimation: false, fadeAnimation: false }).setView([lat, lng], ada ? 17 : 9);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+  const mk = L.marker([lat, lng], { draggable: true, icon: L.divIcon({ className: 'pinmk', html: '<div></div>', iconSize: [22, 22], iconAnchor: [11, 11] }) }).addTo(map);
+  const cc = L.circle([lat, lng], { radius: Number(f.radius.value) || 50, color: '#0f766e' }).addTo(map);
+  mk.on('dragend', () => { const p = mk.getLatLng(); setKoord(p.lat, p.lng); });
+  map.on('click', e => setKoord(e.latlng.lat, e.latlng.lng));
+  S.peta = map;
+  $('#petaInfo').textContent = 'Geser penanda atau ketuk peta untuk memindahkan titik. Lingkaran = area absen.';
+  petaSegarkan = () => { if (S.peta !== map) return; const la = Number(f.lat.value), ln = Number(f.lng.value); if (!isFinite(la) || !isFinite(ln) || f.lat.value === '') return; mk.setLatLng([la, ln]); cc.setLatLng([la, ln]); cc.setRadius(Number(f.radius.value) || 50); map.setView([la, ln], Math.max(map.getZoom(), 16), { animate: false }); };
+  setTimeout(() => { if (S.peta === map) map.invalidateSize(); }, 200);
+}
+let petaSegarkan = () => {};
+function formKelas(nama) {
+  const k = nama ? S.ad.kelas.find(x => x.kelas === nama) : { kelas: '', lokasi_id: (S.ad.lokasi[0] || {}).id || '', jam_mulai: '07:30', batas_tepat: '07:45', jam_selesai: '09:00' };
+  modal(`${mHead(nama ? 'Ubah kelas' : 'Tambah kelas')}<form id="fKls">
+    <label>Nama kelas</label><input name="kelas" value="${esc(k.kelas)}" required maxlength="40">
+    <label>Titik lokasi bawaan</label><select name="lokasi_id"><option value="">Tanpa batas lokasi</option>${S.ad.lokasi.map(l => `<option value="${esc(l.id)}" ${l.id === k.lokasi_id ? 'selected' : ''}>${esc(l.nama)}</option>`).join('')}</select>
+    <p class="small muted">Jam bawaan saat membuka sesi baru:</p>
+    <div class="g3"><div><label>Mulai</label><input name="jam_mulai" type="time" value="${esc(k.jam_mulai)}" required></div><div><label>Tepat waktu s.d.</label><input name="batas_tepat" type="time" value="${esc(k.batas_tepat)}" required></div><div><label>Selesai</label><input name="jam_selesai" type="time" value="${esc(k.jam_selesai)}" required></div></div>
+    <div class="btns"><button class="btn big" id="bKls">Simpan</button>${nama ? '<button type="button" class="btn bad" id="bHapusKls">Hapus</button>' : ''}</div></form>`);
+  if (nama) $('#bHapusKls').onclick = async () => { if (!(await konfirmasi('Hapus kelas?', 'Kelas hanya bisa dihapus bila tidak ada peserta di dalamnya.', 'Hapus'))) return; try { await api('hapusKelas', { kelas: nama }); toast('Kelas dihapus.', 'ok'); await segarkan(renderKelasAdmin); } catch (er) { toast(er.message, 'bad'); } };
+  $('#fKls').onsubmit = e => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); if (nama) d.kelas_lama = nama; sibuk($('#bKls'), async () => { try { await api('simpanKelas', { data: d }); tutupModal(); toast('Kelas disimpan.', 'ok'); if (nama && S.kelas === nama) S.kelas = d.kelas; await segarkan(renderKelasAdmin); } catch (er) { toast(er.message, 'bad'); } }); };
+}
+
+/* ---- Operator ---- */
+function tabOperator() { denganAdmin(renderOperator); }
+function renderOperator() {
+  const ad = S.ad;
+  pane().innerHTML = `<p class="small muted" style="margin:4px 2px">Operator kelas dapat membuka sesi, memantau absen, menandai manual (sakit/izin), dan mengimpor data mesin fingerprint untuk kelas yang ditugaskan.</p>
+    <div class="card list">${ad.pengguna.map(u => `<div class="it click" onclick="formPengguna(${q(u.username)})"><div class="m"><div class="n">${esc(u.nama)} ${u.aktif ? '' : '<span class="chip c-ditutup">nonaktif</span>'}</div><div class="s">@${esc(u.username)} · ${u.peran === 'pendidik' ? 'Pendidik' : 'Operator'}${u.kelas.length ? ' · ' + esc(u.kelas.join(', ')) : ''} · ${u.sidikJari} sidik jari</div></div><span class="muted">›</span></div>`).join('')}</div>
+    <button class="btn block" onclick="formPengguna()">＋ Tambah operator</button>`;
+}
+function formPengguna(un) {
+  const u = un ? S.ad.pengguna.find(x => x.username === un) : { username: '', nama: '', peran: 'operator', kelas: [], aktif: true, sidikJari: 0 };
+  const diriSendiri = un && un === S.saya.profil.username;
+  modal(`${mHead(un ? 'Ubah akun' : 'Tambah operator')}<form id="fUsr">
+    <label>Nama</label><input name="nama" value="${esc(u.nama)}" required>
+    <label>Username</label><input name="username" value="${esc(u.username)}" ${un ? 'readonly' : 'required'} autocapitalize="none">
+    <label>${un ? 'Kata sandi baru (kosongkan bila tidak diganti)' : 'Kata sandi'}</label><input name="password" type="text" ${un ? '' : 'required'} minlength="6" autocomplete="off">
+    <label>Peran</label><select name="peran" ${diriSendiri ? 'disabled' : ''}><option value="operator" ${u.peran === 'operator' ? 'selected' : ''}>Operator kelas</option><option value="pendidik" ${u.peran === 'pendidik' ? 'selected' : ''}>Pendidik (akses penuh)</option></select>
+    <label>Kelas yang dikelola (operator)</label><div>${S.ad.kelas.map(k => `<label class="chk"><input type="checkbox" name="kelas" value="${esc(k.kelas)}" ${u.kelas.indexOf(k.kelas) >= 0 ? 'checked' : ''}> ${esc(k.kelas)}</label>`).join('') || '<p class="small muted">Belum ada kelas.</p>'}</div>
+    ${un && !diriSendiri ? `<label class="chk"><input type="checkbox" name="aktif" ${u.aktif ? 'checked' : ''}> Akun aktif</label>` : ''}
+    <div class="btns"><button class="btn big" id="bUsr">Simpan</button></div>
+    ${un ? `<div class="btns">${u.sidikJari ? `<button type="button" class="btn sec" onclick="aksiFp('reset','pengguna',${q(un)})">Reset sidik jari (${u.sidikJari})</button>` : ''}${diriSendiri ? '' : `<button type="button" class="btn bad" id="bHapusUsr">Hapus akun</button>`}</div>` : ''}</form>`);
+  if (un && !diriSendiri) $('#bHapusUsr').onclick = async () => { if (!(await konfirmasi('Hapus akun?', '@' + esc(un) + ' akan dihapus.', 'Hapus'))) return; try { await api('hapusPengguna', { username: un }); tutupModal(); toast('Akun dihapus.', 'ok'); await segarkan(renderOperator); } catch (er) { toast(er.message, 'bad'); } };
+  $('#fUsr').onsubmit = e => {
+    e.preventDefault(); const f = e.target;
+    const d = { nama: f.nama.value, username: f.username.value, password: f.password.value, peran: diriSendiri ? u.peran : f.peran.value, kelas: $$('input[name=kelas]:checked', f).map(x => x.value), aktif: f.aktif ? f.aktif.checked : true, baru: !un };
+    sibuk($('#bUsr'), async () => { try { await api('simpanPengguna', { data: d }); tutupModal(); toast('Akun disimpan.', 'ok'); await segarkan(renderOperator); } catch (er) { toast(er.message, 'bad'); } });
+  };
+}
+
+/* ---- Pengaturan ---- */
+function tabPengaturan() { denganAdmin(renderPengaturan); }
+function renderPengaturan() {
+  const v = {}; S.ad.pengaturan.forEach(p => { v[p.kunci] = p.nilai; });
+  const yt = (k, label, ket) => `<label>${label}</label><select name="${k}"><option value="YA" ${v[k] === 'YA' ? 'selected' : ''}>Ya</option><option value="TIDAK" ${v[k] !== 'YA' ? 'selected' : ''}>Tidak</option></select><p class="small muted">${ket}</p>`;
+  pane().innerHTML = `<form class="card" id="fSet">
+    <label>Judul aplikasi / instansi</label><input name="NAMA_INSTANSI" value="${esc(v.NAMA_INSTANSI)}">
+    <label>Nama pendidik (tanda tangan rekap)</label><input name="NAMA_PENDIDIK" value="${esc(v.NAMA_PENDIDIK)}">
+    <label>Batas akurasi GPS (meter)</label><input name="MAX_AKURASI_M" type="number" min="10" max="1000" value="${esc(v.MAX_AKURASI_M)}"><p class="small muted">Absen ditolak bila GPS HP kurang akurat dari angka ini.</p>
+    ${yt('PERSETUJUAN_SIDIK_JARI', 'Sidik jari peserta harus disetujui pendidik', 'Mencegah peserta mendaftarkan HP orang lain tanpa sepengetahuan Anda.')}
+    ${yt('OPERATOR_WAJIB_SIDIK_JARI', 'Operator wajib verifikasi sidik jari', 'Saat operator menyimpan absen manual atau impor mesin.')}
+    <label>Alamat situs (ORIGIN)</label><input name="ORIGIN" value="${esc(v.ORIGIN)}"><p class="small muted">Terisi otomatis. Ubah hanya bila alamat GitHub Pages berganti. Alamat saat ini: <b>${esc(location.origin)}</b></p>
+    <button class="btn block big" style="margin-top:14px" id="bSet">Simpan pengaturan</button></form>`;
+  $('#fSet').onsubmit = e => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); sibuk($('#bSet'), async () => { try { await api('simpanPengaturan', { data: d }); toast('Pengaturan disimpan.', 'ok'); S.info.instansi = d.NAMA_INSTANSI; await segarkan(() => renderStaf()); } catch (er) { toast(er.message, 'bad'); } }); };
+}
+
+mulai();
+</script>
+</body>
+</html>
